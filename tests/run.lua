@@ -877,6 +877,24 @@ test("Trade filters routes and keeps a selected pack open as game prices and bag
     for _, plan in ipairs(plans) do assert(plan.origin ~= plan.destination) end
 end)
 
+test("Auction results are read in bounded chunks without losing observations", function()
+    local client = Client.Start(root, { data = true })
+    for index = 1, 250 do
+        client.auctions[index] = { name = "Auction item " .. index, directPrice = 100 + index, stack = 1 }
+    end
+    client:Event("AUCTION_ITEM_SEARCHED")
+    client:Advance(50)
+    equals(client.auctionScans, 40)
+    client:Advance(50)
+    equals(client.auctionScans, 80)
+    client:Advance(250)
+    equals(client.auctionScans, 250)
+    client.open()
+    client:Page("market")
+    contains(client:Text(), "Auction item 1")
+    contains(client:Text(), "Auction item 250")
+end)
+
 test("Trade can follow the current zone or browse a fixed origin and page through results", function()
     local client = Client.Start(root)
     client.playerName = "Test Character"
