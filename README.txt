@@ -26,9 +26,8 @@ Open Data details for the full source, coverage limits and manual options.
   player cast, proficiency change, and bag acquisition match the
   shearing pattern verified on ArcheRage. Each detected shearing has
   its own reminder based on the saved sheep timer duration. The page
-  shows your latest Wool receipt. Recovery
-  times are estimates. Crop reminders and manual wool logs are also
-  available.
+  shows your latest Wool receipt. Recovery times are estimates.
+  Run up to 20 named crop timers at once with separate ready alerts.
 - Crafting looks up recipes for items it sees in your bag or auction
   results and compares recipe ingredients with the readable bag quantities.
   It estimates net and profit per labor when it has reference prices.
