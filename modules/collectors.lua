@@ -385,8 +385,19 @@ local function watchPrices()
                 local partialSale = (tonumber(info.minStack) or 0) > 0
                 if name and total and total > 0 and units and not partialSale then
                     local previous = observations[name]
-                    if not previous or total / units < previous.total / previous.units then
-                        observations[name] = { total = total, units = units, itemType = itemType(info) }
+                    if not previous then
+                        observations[name] = {
+                            total = total, units = units, itemType = itemType(info),
+                            listingCount = 1, availableUnits = units, totalBuyoutCopper = total
+                        }
+                    else
+                        previous.listingCount = math.min(10000, (previous.listingCount or 0) + 1)
+                        previous.availableUnits = math.min(MAX_STACK, (previous.availableUnits or 0) + units)
+                        previous.totalBuyoutCopper = math.min(MAX_STACK, (previous.totalBuyoutCopper or 0) + total)
+                        if total / units < previous.total / previous.units then
+                            previous.total, previous.units = total, units
+                            previous.itemType = previous.itemType or itemType(info)
+                        end
                     end
                 end
             else
