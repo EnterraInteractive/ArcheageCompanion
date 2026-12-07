@@ -32,8 +32,11 @@ function Market:Listings()
                 self.listings[#self.listings + 1] = {
                     name = clean, total = total, units = units,
                     listingCount = RAC.ReadInteger(item.listingCount, 1, 10000),
-                    availableUnits = RAC.ReadInteger(item.availableUnits, 1, RAC.MAX_COUNT),
-                    totalBuyoutCopper = RAC.ReadCopper(item.totalBuyoutCopper)
+                    availableUnits = type(item.availableUnits) == "number" and item.availableUnits >= 1
+                        and item.availableUnits <= 9000000000000000 and item.availableUnits or nil,
+                    totalBuyoutCopper = type(item.totalBuyoutCopper) == "number"
+                        and item.totalBuyoutCopper >= 1 and item.totalBuyoutCopper <= 9000000000000000
+                        and item.totalBuyoutCopper or nil
                 }
             end
         end
