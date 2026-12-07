@@ -29,7 +29,12 @@ function Market:Listings()
             local total = type(item) == "table" and RAC.ReadCopper(item.total)
             local units = total and RAC.ReadInteger(item.units, 1, RAC.MAX_COUNT)
             if clean and units and total > 0 then
-                self.listings[#self.listings + 1] = { name = clean, total = total, units = units }
+                self.listings[#self.listings + 1] = {
+                    name = clean, total = total, units = units,
+                    listingCount = RAC.ReadInteger(item.listingCount, 1, 10000),
+                    availableUnits = RAC.ReadInteger(item.availableUnits, 1, RAC.MAX_COUNT),
+                    totalBuyoutCopper = RAC.ReadCopper(item.totalBuyoutCopper)
+                }
             end
         end
         table.sort(self.listings, function(a, b) return a.name < b.name end)
@@ -84,6 +89,13 @@ function Market:GetText()
         "Observed buyout: " .. formatListing(quote.total, quote.units),
         "Rounded unit price: " .. RAC.FormatGold(math.ceil(quote.total / quote.units))
     }
+    if quote.listingCount and quote.availableUnits then
+        lines[#lines + 1] = string.format("Readable listings: %d  |  Units available: %d",
+            quote.listingCount, quote.availableUnits)
+        if quote.totalBuyoutCopper and quote.availableUnits > 0 then
+            lines[#lines + 1] = "Average unit buyout: " .. RAC.FormatGold(math.ceil(quote.totalBuyoutCopper / quote.availableUnits))
+        end
+    end
     local scanned = RAC.ReadInteger(snapshot.scannedListings, 0, 10000)
     local totalRows = RAC.ReadInteger(snapshot.listings, 0, 10000)
     if scanned and totalRows then
