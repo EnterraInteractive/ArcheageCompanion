@@ -144,7 +144,7 @@ function Client.Start(root, options)
     local client = {
         windows = {}, messages = {}, saves = 0, now = options.now or 100000,
         stored = copy(options.stored), legacyStored = copy(options.legacyStored),
-        elapsed = 0, scans = 0, bagScans = 0, auctionScans = 0, buffs = {}, zone = 1,
+        elapsed = 0, scans = 0, bagScans = 0, bagItemScans = 0, auctionScans = 0, buffs = {}, zone = 1,
         units = { player = "1" }, auctions = {}, recipes = {}, recipeByProduct = {}, recipeLookups = 0, bag = {}, gear = {}
     }
     client.banks = copy(options.banks) or {}
@@ -240,6 +240,7 @@ function Client.Start(root, options)
             GetBagNumSlots = function(_, bag) assert(bag == 0); return client.bagSlots end,
             GetBagItemInfo = function(_, bag, slot)
                 assert(bag == 0)
+                client.bagItemScans = client.bagItemScans + 1
                 if slot == 1 then client.bagScans = client.bagScans + 1 end
                 return client.bag[slot]
             end
