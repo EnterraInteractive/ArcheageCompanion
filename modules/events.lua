@@ -1,6 +1,10 @@
 -- One client event receiver and scheduler for all collectors.
+-- The client still invokes OnUpdate each frame, but addon work is coalesced
+-- to a 20 Hz scheduler. Collector intervals are measured against elapsed time.
 local Events = {
-    listeners = {}, registered = {}, observed = {}, pending = {}, timers = {}, subscribers = {}, failures = {}, now = 0, world = true
+    listeners = {}, registered = {}, observed = {}, pending = {}, timers = {},
+    subscribers = {}, failures = {}, now = 0, world = true,
+    schedulerStep = 0.05, schedulerElapsed = 0
 }
 RAC.Events = Events
 
@@ -73,7 +77,17 @@ function Events:Start(window)
         if type(delta) ~= "number" or delta <= 0 then
             return
         end
+
+        -- Keep the clock precise, but avoid walking queues, timers, and storage
+        -- on every rendered frame. A 50 ms step is comfortably below the
+        -- precision needed by collector fallbacks and short event coalescing.
         self.now = self.now + delta
+        self.schedulerElapsed = self.schedulerElapsed + delta
+        if self.schedulerElapsed < self.schedulerStep then
+            return
+        end
+        self.schedulerElapsed = self.schedulerElapsed % self.schedulerStep
+
         if next(self.pending) then
             local ready = {}
             for key, task in pairs(self.pending) do
