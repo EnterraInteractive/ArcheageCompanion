@@ -428,6 +428,8 @@ test("auction observations and manual estimates retain separate sources and hist
     client:Event("AUCTION_ITEM_SEARCHED")
     client:Advance(100)
     contains(client:Text(), "Change in rounded unit price: 0g 00s 50c")
+    contains(client:Text(), "Recent unit prices")
+    contains(client:Text(), "0g 01s 50c")
     equals(#client.stored.economy.prices.wool, 2)
 end)
 
