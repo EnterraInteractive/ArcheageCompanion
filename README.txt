@@ -35,14 +35,18 @@ Open Data details for the full source, coverage limits and manual options.
   Enter an estimate opens the optional form for costs and time.
 - Trade Packs starts with your current zone when available. Choose
   a different starting zone or destination, or search by pack name.
-  Click a result for its estimated payout at 100% demand, materials
-  and bag quantities. Auction quotes show when they were seen. The
-  margin appears when Companion has prices for every material. The game reports demand by pack and omits the
-  destination. Log a delivery keeps your actual profit and trip time.
+  Click a result for its estimated payout at 100% demand, materials,
+  per-material shortfalls, and the number of complete packs supported
+  by your current bag stock when coverage is complete. Auction quotes
+  show when they were seen. The margin appears when prices are available.
+  The game reports demand by pack and omits the destination. Log a delivery
+  keeps your actual profit and trip time.
 - Market shows the cheapest readable buyout, total readable listing depth,
   available units and weighted average unit buyout from your latest Auction
-  House results. It compares cheapest buyouts with previous observations. The page reports scanned Auction House rows,
-  unreadable rows, and when a result set exceeds the 250-row scan cap.
+  House results. It compares cheapest buyouts with previous observations,
+  shows up to five recent unit prices, and warns when an observation is
+  more than 24 hours old. The page reports scanned rows, unreadable rows,
+  and when a result set exceeds the 250-row scan cap.
   Set a price opens optional saved references.
 - Atlas records recent zones automatically. Personal notes are optional.
 - Settings controls the display and local notifications.
