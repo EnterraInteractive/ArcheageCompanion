@@ -55,7 +55,10 @@ function Records:Put(key, source, value, partial)
         self:Changed()
         return true
     end
-    self:Refresh()
+
+    -- A successful poll with identical data updates source freshness above,
+    -- but does not need to rebuild the visible page. The next real data change,
+    -- navigation, or explicit refresh will render the latest capability state.
     return false
 end
 

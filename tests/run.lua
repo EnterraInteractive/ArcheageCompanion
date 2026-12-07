@@ -877,6 +877,36 @@ test("Trade filters routes and keeps a selected pack open as game prices and bag
     for _, plan in ipairs(plans) do assert(plan.origin ~= plan.destination) end
 end)
 
+test("Large inventory scans yield between bounded batches", function()
+    local client = Client.Start(root, { data = true })
+    client.bagSlots = 180
+    client:Advance(100)
+    equals(client.bagItemScans, 60)
+    client:Advance(50)
+    equals(client.bagItemScans, 120)
+    client:Advance(50)
+    equals(client.bagItemScans, 180)
+    equals(RAC.Records:Get("inventory").scannedSlots, 180)
+end)
+
+test("Auction results are read in bounded chunks without losing observations", function()
+    local client = Client.Start(root, { data = true })
+    for index = 1, 250 do
+        client.auctions[index] = { name = "Auction item " .. index, directPrice = 100 + index, stack = 1 }
+    end
+    client:Event("AUCTION_ITEM_SEARCHED")
+    client:Advance(50)
+    equals(client.auctionScans, 0)
+    client:Advance(50)
+    equals(client.auctionScans, 40)
+    client:Advance(50)
+    equals(client.auctionScans, 80)
+    client:Advance(250)
+    equals(client.auctionScans, 250)
+    assert(RAC.Records:Get("market").items["Auction item 1"])
+    assert(RAC.Records:Get("market").items["Auction item 250"])
+end)
+
 test("Trade can follow the current zone or browse a fixed origin and page through results", function()
     local client = Client.Start(root)
     client.playerName = "Test Character"
