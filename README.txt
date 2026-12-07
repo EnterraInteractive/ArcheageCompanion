@@ -1,4 +1,4 @@
-ARCHERAGE COMPANION 1.4.3
+ARCHERAGE COMPANION 1.4.4
 =========================
 
 Click the Companion button on the left side of your HUD to open or
@@ -14,8 +14,9 @@ Open Data details for the full source, coverage limits and manual options.
   It shows the next estimated sheep reminder and the last labor total
   from an English regeneration notice when the game delivers it to the
   addon. The game HUD shows your current total.
-- Gear shows equipped items and their reported stats. The manual review
-  checklist stays available beneath the live item details.
+- Gear shows equipped items and their reported stats. It records equipment
+  swaps, grade changes, stat rerolls and gear-score changes automatically.
+  The manual review checklist stays available beneath the live item details.
 - Inventory reads quantities from the main bag and records changes
   between comparable snapshots. Bag events can extend a partial scan.
   Add Note keeps optional category reminders.
