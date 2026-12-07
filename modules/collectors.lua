@@ -234,10 +234,35 @@ local function inventory()
         end
     end
     local previous = oldBags
+    local changed = previous == nil
+        or previous.scannedSlots ~= snapshot.scannedSlots
+        or previous.totalSlots ~= snapshot.totalSlots
+        or previous.unknownSlots ~= snapshot.unknownSlots
+    if not changed then
+        for key, item in pairs(snapshot.items) do
+            local old = previous.items[key]
+            if not old or old.quantity ~= item.quantity or old.name ~= item.name then
+                changed = true
+                break
+            end
+        end
+    end
+    if not changed then
+        for key in pairs(previous.items) do
+            if not snapshot.items[key] then
+                changed = true
+                break
+            end
+        end
+    end
     oldBags = snapshot
     records:Put("inventory", "X2Bag main inventory", snapshot, partial)
     events:Publish("inventorySnapshot", previous, snapshot)
-    RAC.Economy:QueueItemRecipes(snapshot.items, "X2Craft lookup from bag items")
+    -- Recipe discovery is useful only when the bag's item set changes. Avoid
+    -- rebuilding the same lookup batch on every five-second fallback scan.
+    if changed then
+        RAC.Economy:QueueItemRecipes(snapshot.items, "X2Craft lookup from bag items")
+    end
 end
 
 local function buyout(value)
@@ -260,35 +285,54 @@ local function buyout(value)
     return RAC.ReadCopper(total)
 end
 
+local auctionScanGeneration = 0
 local function watchPrices()
     local ok, count = read:Read("AUCTION", "GetSearchedItemCount")
     count = ok and RAC.ReadInteger(count, 0, 10000)
     if not count then
         return
     end
+
+    -- Auction result lists can be large. Read at most 40 rows per scheduler
+    -- turn so opening/searching the Auction House cannot monopolize a frame.
+    auctionScanGeneration = auctionScanGeneration + 1
+    local generation = auctionScanGeneration
+    local limit = math.min(count, 250)
+    local row = 1
     local observations = {}
-    for row = 1, math.min(count, 250) do
-        local found, info = read:Read("AUCTION", "GetSearchedItemInfo", row)
-        if found and type(info) == "table" then
-            local name = RAC.CleanText(info.name, 112)
-            local total = buyout(info.directPriceStr) or buyout(info.directPrice)
-            local units = quantity(info)
-            local partialSale = (tonumber(info.minStack) or 0) > 0
-            if name and total and total > 0 and units and not partialSale then
-                local previous = observations[name]
-                if not previous or total / units < previous.total / previous.units then
-                    observations[name] = { total = total, units = units, itemType = itemType(info) }
+    local function scanChunk()
+        if generation ~= auctionScanGeneration then return end
+        local stop = math.min(row + 39, limit)
+        while row <= stop do
+            local found, info = read:Read("AUCTION", "GetSearchedItemInfo", row)
+            if found and type(info) == "table" then
+                local name = RAC.CleanText(info.name, 112)
+                local total = buyout(info.directPriceStr) or buyout(info.directPrice)
+                local units = quantity(info)
+                local partialSale = (tonumber(info.minStack) or 0) > 0
+                if name and total and total > 0 and units and not partialSale then
+                    local previous = observations[name]
+                    if not previous or total / units < previous.total / previous.units then
+                        observations[name] = { total = total, units = units, itemType = itemType(info) }
+                    end
                 end
             end
+            row = row + 1
         end
+        if row <= limit then
+            events:Queue("auctionScan", 50, scanChunk)
+            return
+        end
+
+        RAC.Economy:ObservePrices(observations)
+        records:Put("market", "Auction results you opened", { listings = count, items = observations }, true)
+        local products = {}
+        for name, quote in pairs(observations) do
+            products[#products + 1] = { itemType = quote.itemType, name = name }
+        end
+        RAC.Economy:QueueItemRecipes(products, "X2Craft lookup from auction listings")
     end
-    RAC.Economy:ObservePrices(observations)
-    records:Put("market", "Auction results you opened", { listings = count, items = observations }, true)
-    local products = {}
-    for name, quote in pairs(observations) do
-        products[#products + 1] = { itemType = quote.itemType, name = name }
-    end
-    RAC.Economy:QueueItemRecipes(products, "X2Craft lookup from auction listings")
+    scanChunk()
 end
 
 local function tradeRatios(_, rows)
