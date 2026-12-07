@@ -117,6 +117,17 @@ function Market:GetText()
     if price and previous then
         lines[#lines + 1] = "Change in rounded unit price: " .. RAC.FormatGold(math.ceil(price) - math.ceil(previous))
     end
+    local recent = economy:RecentPrices(quote.name, 5)
+    if #recent > 1 then
+        lines[#lines + 1] = "Recent unit prices"
+        for _, entry in ipairs(recent) do
+            local when = entry.at and os.date("%m/%d %H:%M", entry.at) or "Time unavailable"
+            lines[#lines + 1] = when .. "  " .. RAC.FormatGold(math.ceil(entry.unitPrice))
+        end
+    end
+    if seenAt and os.time() - seenAt > 86400 then
+        lines[#lines + 1] = "Warning: this buyout was last seen over 24 hours ago and may be stale."
+    end
     local saved = RAC.ReadCopper(RAC.Data.prices[quote.name])
     if saved then lines[#lines + 1] = "Saved manual reference: " .. RAC.FormatGold(saved) end
     return table.concat(lines, "\n")
