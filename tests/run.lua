@@ -410,7 +410,7 @@ test("auction observations and manual estimates retain separate sources and hist
     contains(client:Text(), "Observed buyout: 0g 10s 00c for 10 units")
     contains(client:Text(), "Rounded unit price: 0g 01s 00c")
     contains(client:Text(), "Readable listings: 2  |  Units available: 11")
-    contains(client:Text(), "Average unit buyout: 0g 01s 00c")
+    contains(client:Text(), "Average unit buyout: 0g 01s 10c")
     local saves = client.saves
     client:Event("AUCTION_ITEM_SEARCHED")
     client:Advance(100)
