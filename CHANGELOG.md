@@ -1,3 +1,9 @@
+# ArcheRage Companion 1.4.4
+
+- Record equipped item swaps, grade changes, evolving-stat changes, and gear-score changes from the native equipment update event.
+- Show the latest equipment progression in the Gear page and retain it across sessions.
+- Add simulated-client regression coverage for equipment history.
+
 # ArcheRage Companion 1.4.3
 
 - Report exact Auction House scan coverage, unreadable rows, and result sets truncated by the 250-row workload cap.
