@@ -81,6 +81,13 @@ for _, item in ipairs(tableOrEmpty(RAC.Config.watchlist)) do
         end
     end
 end
+local savedEconomy = tableOrEmpty(saved.economy)
+for _, value in ipairs(tableOrEmpty(savedEconomy.watchlist)) do
+    local name = RAC.CleanText(value, 72)
+    if name and prices[name] == nil then
+        prices[name] = RAC.ReadCopper(tableOrEmpty(saved.prices)[name])
+    end
+end
 
 RAC.Data = {
     settings = {
