@@ -1,3 +1,13 @@
+# ArcheRage Companion 1.4.2
+
+- Coalesce scheduler processing to a 20 Hz cadence instead of walking queues and timers on every rendered frame.
+- Split main-bag inventory scans into bounded 60-slot batches and Auction House reads into bounded 40-row batches.
+- Coalesce bag changes during a scan, cancel stale inventory and auction work across world transitions, and avoid starting collectors while outside the world.
+- Avoid repeating recipe discovery for unchanged inventory snapshots.
+- Reduce redundant fishing page refreshes during idle polling and refresh visible source freshness at a bounded interval.
+- Add regression coverage for bounded scans and world-transition cancellation.
+- Add installation, feature, accuracy, and test documentation plus a Lua 5.1 GitHub Actions workflow.
+
 # ArcheRage Companion 1.4.1
 
 - Listen for labor regeneration notices with a verified message format and show the last reported total with its time. The local API inventory marks the old labor getters restricted.
