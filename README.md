@@ -2,7 +2,7 @@
 
 ArcheRage Companion is a lightweight in-game companion hub for ArcheRage. It brings fishing cues, farming reminders, trade-pack planning, crafting estimates, inventory observations, gear details, market observations, and zone history into one addon window.
 
-**Current addon version:** 1.4.1  
+**Current addon version:** 1.4.2  
 **Game API reference tested against:** ArcheRage 10.0.2.9.UK r650863  
 **Runtime:** ArcheRage's Lua addon environment
 
