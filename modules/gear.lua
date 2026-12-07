@@ -43,6 +43,29 @@ function Gear:GetText()
     for _, slot in ipairs(slots) do
         if RAC.Data.reviews[slot] then reviewed = reviewed + 1 end
     end
+    local changes = RAC.Data.history.gearChanges
+    if type(changes) == "table" and #changes > 0 then
+        local latest = changes[#changes]
+        local at = RAC.ReadInteger(latest.at, 1, 32503680000)
+        local value = type(latest.value) == "table" and latest.value
+        local entries = type(value) == "table" and value.changes or nil
+        if type(entries) == "table" then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = "Latest equipment changes"
+            for index = 1, math.min(3, #entries) do
+                local change = entries[index]
+                if type(change) == "table" then
+                    lines[#lines + 1] = string.format("Slot %s: %s -> %s",
+                        tostring(change.slot or "?"), tostring(change.from or "Unknown"),
+                        tostring(change.to or "Unknown"))
+                end
+            end
+            if at then lines[#lines + 1] = "Changed " .. os.date("%m/%d %H:%M", at) end
+            if value.oldScore and value.newScore and value.oldScore ~= value.newScore then
+                lines[#lines + 1] = string.format("Gear score: %d -> %d", value.oldScore, value.newScore)
+            end
+        end
+    end
     local slot = slots[self.index]
     lines[#lines + 1] = ""
     lines[#lines + 1] = string.format("Manual reviews: %d of %d", reviewed, #slots)
