@@ -1046,5 +1046,32 @@ test("equipped gear changes are detected and retained as upgrade history", funct
     contains(restored:Text(), "Explorer Greatsword -> Radiant Hiram Greatsword")
 end)
 
+test("crafting shows ingredient shortfalls and exact craftable batches from a complete bag", function()
+    local client = Client.Start(root, { data = true })
+    client.bagSlots = 3
+    client.bag[1] = { name = "Wool", itemType = 8053, stack = 7 }
+    client.bag[2] = { name = "Cotton", itemType = 8054, stack = 3 }
+    client.recipes[123] = {
+        base = { cost = 0, needed_lp = 10 },
+        products = { { name = "Beautifully Colored Fabric", itemType = 9001, amount = 2 } },
+        materials = {
+            { item_info = { name = "Wool", itemType = 8053 }, amount = 5 },
+            { item_info = { name = "Cotton", itemType = 8054 }, amount = 2 }
+        }
+    }
+    client:Advance(150)
+    client.open()
+    client:Page("crafting")
+    client:Action(3)
+    client:Input(1, "123")
+    client:Action(2)
+    contains(client:Text(), "Requires 5 Wool")
+    contains(client:Text(), "In bag: 7  |  Short: 0")
+    contains(client:Text(), "Craftable from bag: 1 batch(es) / 2 output")
+    client:Action(2)
+    contains(client:Text(), "Requires 2 Cotton")
+    contains(client:Text(), "In bag: 3  |  Short: 0")
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed ~= 0 then os.exit(1) end
