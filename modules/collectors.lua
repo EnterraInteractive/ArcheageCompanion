@@ -166,6 +166,7 @@ events:Listen("bagCoverage", { "BAG_UPDATE" }, function(_, container, slot)
     end
 end)
 
+local worldActive = true
 local bagScanActive = false
 local bagScanGeneration = 0
 local bagScanRequested = false
@@ -225,6 +226,7 @@ end
 
 local oldBags
 local function inventory()
+    if not worldActive then return end
     -- Coalesce changes during a scan into one follow-up pass. The generation
     -- token also makes queued chunks harmless after leaving the world.
     if bagScanActive then
@@ -317,6 +319,7 @@ end
 
 local auctionScanGeneration = 0
 local function watchPrices()
+    if not worldActive then return end
     local ok, count = read:Read("AUCTION", "GetSearchedItemCount")
     count = ok and RAC.ReadInteger(count, 0, 10000)
     if not count then
@@ -480,10 +483,12 @@ Collectors:Watch("location", location, 8000,
 events:Listen("worldSnapshots", { "ENTERED_WORLD", "LEAVING_WORLD_STARTED", "LEAVING_WORLD_CANCELED" }, function(event)
     oldBags, lastLaborNotice = nil, nil
     if event == "LEAVING_WORLD_STARTED" then
+        worldActive = false
         bagScanGeneration = bagScanGeneration + 1
         bagScanActive, bagScanRequested = false, false
         auctionScanGeneration = auctionScanGeneration + 1
     else
+        worldActive = true
         Collectors:Start()
     end
 end)
