@@ -1,4 +1,4 @@
-ARCHERAGE COMPANION 1.4.9
+ARCHERAGE COMPANION 1.5.0
 =========================
 
 Click the Companion button on the left side of your HUD to open or
@@ -47,7 +47,8 @@ Open Data details for the full source, coverage limits and manual options.
   shows up to five recent unit prices, and warns when an observation is
   more than 24 hours old. The page reports scanned rows, unreadable rows,
   and when a result set exceeds the 250-row scan cap.
-  Set a price opens optional saved references.
+  Add / Select Item lets you maintain a persistent custom watchlist.
+  Manual prices for custom items survive reloads.
 - Atlas records recent zones automatically. Personal notes are optional.
 - Settings controls the display and local notifications.
 
