@@ -1017,5 +1017,26 @@ test("inventory and auction scan chunks stop when leaving the world", function()
     assert(client.bagItemScans > 60)
 end)
 
+test("equipped gear changes are detected and retained as upgrade history", function()
+    local client = Client.Start(root, { data = true })
+    client.gear[1] = { name = "Explorer Greatsword", itemType = 1001, itemGrade = 4 }
+    client.gearScore = 1200
+    client:Advance(150)
+    client.gear[1] = { name = "Radiant Hiram Greatsword", itemType = 2002, itemGrade = 6 }
+    client.gearScore = 1800
+    client:Event("UNIT_EQUIPMENT_CHANGED")
+    client:Advance(100)
+    client.open()
+    client:Page("gear")
+    contains(client:Text(), "Latest equipment changes")
+    contains(client:Text(), "Explorer Greatsword -> Radiant Hiram Greatsword")
+    contains(client:Text(), "Gear score: 1200 -> 1800")
+    assert(client.stored.history.gearChanges)
+    local restored = Client.Start(root, { stored = client.stored })
+    restored.open()
+    restored:Page("gear")
+    contains(restored:Text(), "Explorer Greatsword -> Radiant Hiram Greatsword")
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed ~= 0 then os.exit(1) end
