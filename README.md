@@ -2,7 +2,7 @@
 
 ArcheRage Companion is a lightweight in-game companion hub for ArcheRage. It brings fishing cues, farming reminders, trade-pack planning, crafting estimates, inventory observations, gear details, market observations, and zone history into one addon window.
 
-**Current addon version:** 1.5.1  
+**Current addon version:** 1.6.0  
 **Game API reference tested against:** ArcheRage 10.0.2.9.UK r650863  
 **Runtime:** ArcheRage's Lua addon environment
 
@@ -23,7 +23,7 @@ ArcheRage Companion is a lightweight in-game companion hub for ArcheRage. It bri
 | Gear | Equipped item details, automatic equipment-change and stat-reroll history, gear-score changes, and a persistent manual review checklist |
 | Inventory | Main-bag item quantities, comparable snapshot deltas, and category notes |
 | Fishing | Sport-fishing action-bar cues, session statistics, and manual catch logging |
-| Farming | Correlated sheep-shearing/Wool receipts, average yield per shearing, per-pen estimated reminders, crop reminders, and manual harvest notes |
+| Farming | Correlated sheep-shearing/Wool receipts, average yield per shearing, per-pen estimated reminders, multiple named crop timers, and manual harvest notes |
 | Crafting | Recipe discovery, ingredient shortfalls, craftable batch/output counts from complete bag scans, and price/labor estimates |
 | Trade Packs | Origin/destination/pack filters, reference payouts, material requirements, per-ingredient shortages, complete-pack capacity from bag stock, and estimated margins |
 | Market | Cheapest observed buyouts, readable listing depth, available stock, weighted average unit buyout, recent unit-price trend, stale-quote warnings, custom persistent watch items, and price history |
