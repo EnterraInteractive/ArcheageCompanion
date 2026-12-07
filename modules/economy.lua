@@ -68,6 +68,24 @@ function Economy:ObservePrices(observations)
     end
 end
 
+function Economy:RecentPrices(name, maximum)
+    local history = data.prices[priceKey(name)]
+    local result = {}
+    if type(history) ~= "table" then return result end
+    maximum = RAC.ReadInteger(maximum, 1, 30) or 5
+    local first = math.max(1, #history - maximum + 1)
+    for index = first, #history do
+        local row = history[index]
+        local total = type(row) == "table" and RAC.ReadCopper(row.total)
+        local units = type(row) == "table" and RAC.ReadInteger(row.units, 1, RAC.MAX_COUNT)
+        local at = type(row) == "table" and self:PriceSeenAt(row)
+        if total and units then
+            result[#result + 1] = { at = at, unitPrice = total / units }
+        end
+    end
+    return result
+end
+
 function Economy:ObservedPrice(name)
     local history = data.prices[priceKey(name)]
     local current = type(history) == "table" and history[#history]
