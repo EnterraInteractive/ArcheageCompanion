@@ -561,6 +561,7 @@ test("replays the live sheep pen signal pattern without counting feeds or ordina
         equals(RAC.Records:Get("farming").harvests, index)
     end
     contains(client:Text(), "Detected shearings: 4   |   Wool received: 601")
+    contains(client:Text(), "Average Wool per shearing: 150.3")
     contains(client:Text(), "Last shearing  +150 Wool")
     contains(client:Text(), "4 automatic reminders")
     contains(client:Text(), "(estimate)")
