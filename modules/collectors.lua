@@ -393,7 +393,7 @@ local function watchPrices()
                     else
                         previous.listingCount = math.min(10000, (previous.listingCount or 0) + 1)
                         previous.availableUnits = math.min(MAX_STACK, (previous.availableUnits or 0) + units)
-                        previous.totalBuyoutCopper = math.min(MAX_STACK, (previous.totalBuyoutCopper or 0) + total)
+                        previous.totalBuyoutCopper = math.min(RAC.MAX_COPPER, (previous.totalBuyoutCopper or 0) + total)
                         if total / units < previous.total / previous.units then
                             previous.total, previous.units = total, units
                             previous.itemType = previous.itemType or itemType(info)
