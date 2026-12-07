@@ -826,13 +826,13 @@ test("Trade filters routes and keeps a selected pack open as game prices and bag
     assert(not widgets.arcTradeOrigin:IsVisible())
     contains(client:Text(), "Gweonid Forest to Solzreed Peninsula")
     contains(client:Text(), "Estimated payout  10g 60s 77c at 100% demand")
-    contains(client:Text(), "180 Chopped Produce  |  80 in bag")
-    contains(client:Text(), "5 Apple  |  0 in bag  |  Price needed")
+    contains(client:Text(), "180 Chopped Produce  |  80/180 in bag  |  100 short")
+    contains(client:Text(), "5 Apple  |  0/5 in bag  |  5 short  |  Price needed")
     assert(not client:Text():find("Estimated margin", 1, true))
     client.bag[1].stack = 90
     client:Event("BAG_UPDATE")
     client:Advance(100)
-    contains(client:Text(), "180 Chopped Produce  |  90 in bag")
+    contains(client:Text(), "180 Chopped Produce  |  90/180 in bag  |  90 short")
 
     client.auctions = {
         { name = "Chopped Produce", directPrice = 250, stack = 10 },
@@ -843,13 +843,14 @@ test("Trade filters routes and keeps a selected pack open as game prices and bag
     contains(client:Text(), "Gweonid Commercial Specialty")
     contains(client:Text(), "Estimated material cost  0g 50s 00c")
     contains(client:Text(), "Estimated margin  10g 10s 77c before fees and bonuses")
+    contains(client:Text(), "Materials in bag support: 0 complete pack(s)")
     local firstSeen = "seen " .. os.date("%m/%d %H:%M", client.now)
-    contains(client:Text(), "180 Chopped Produce  |  90 in bag  |  0g 45s 00c (" .. firstSeen .. ")")
+    contains(client:Text(), "180 Chopped Produce  |  90/180 in bag  |  90 short  |  0g 45s 00c (" .. firstSeen .. ")")
     client:Advance(61000)
     client.auctions = { { name = "Apple", directPrice = 100, stack = 1 } }
     client:Event("AUCTION_ITEM_SEARCHED")
     client:Advance(100)
-    contains(client:Text(), "5 Apple  |  0 in bag  |  0g 05s 00c (seen " .. os.date("%m/%d %H:%M", client.now) .. ")")
+    contains(client:Text(), "5 Apple  |  0/5 in bag  |  5 short  |  0g 05s 00c (seen " .. os.date("%m/%d %H:%M", client.now) .. ")")
     contains(client:Text(), "180 Chopped Produce  |  90 in bag  |  0g 45s 00c (" .. firstSeen .. ")")
 
     client:Event("SPECIALTY_RATIO_BETWEEN_INFO", {
