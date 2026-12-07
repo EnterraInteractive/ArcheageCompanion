@@ -332,6 +332,7 @@ local function watchPrices()
     local generation = auctionScanGeneration
     local limit = math.min(count, 250)
     local row = 1
+    local unreadable = 0
     local observations = {}
     local function scanChunk()
         if generation ~= auctionScanGeneration then return end
@@ -349,6 +350,8 @@ local function watchPrices()
                         observations[name] = { total = total, units = units, itemType = itemType(info) }
                     end
                 end
+            else
+                unreadable = unreadable + 1
             end
             row = row + 1
         end
@@ -358,7 +361,10 @@ local function watchPrices()
         end
 
         RAC.Economy:ObservePrices(observations)
-        records:Put("market", "Auction results you opened", { listings = count, items = observations }, true)
+        records:Put("market", "Auction results you opened", {
+            listings = count, scannedListings = limit, unreadableListings = unreadable,
+            truncated = count > limit, items = observations
+        }, true)
         local products = {}
         for name, quote in pairs(observations) do
             products[#products + 1] = { itemType = quote.itemType, name = name }
