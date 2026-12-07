@@ -151,6 +151,33 @@ local function gear()
         end
     end
     local scored, score = read:Read("UNIT", "UnitGearScore", "player", true)
+    local previous = records:Get("gear").items
+    if type(previous) == "table" and not partial then
+        local changes = {}
+        for _, slot in ipairs(equippedSlots) do
+            local key = tostring(slot)
+            local before, after = previous[key], items[key]
+            local beforeName = type(before) == "table" and before.name or nil
+            local afterName = type(after) == "table" and after.name or nil
+            local beforeId = type(before) == "table" and before.itemType or nil
+            local afterId = type(after) == "table" and after.itemType or nil
+            local beforeGrade = type(before) == "table" and before.grade or nil
+            local afterGrade = type(after) == "table" and after.grade or nil
+            if beforeName ~= afterName or beforeId ~= afterId or beforeGrade ~= afterGrade then
+                changes[#changes + 1] = {
+                    slot = slot, from = beforeName or "Empty", to = afterName or "Empty",
+                    fromGrade = beforeGrade, toGrade = afterGrade
+                }
+            end
+        end
+        if #changes > 0 then
+            records:Log("gearChanges", "Equipped item comparison", {
+                changes = changes,
+                oldScore = RAC.ReadInteger(records:Get("gear").score, 0, RAC.MAX_COUNT),
+                newScore = scored and RAC.ReadInteger(score, 0, RAC.MAX_COUNT) or nil
+            }, 40)
+        end
+    end
     records:Put("gear", "X2Equipment equipped tooltips", {
         items = items, count = count, score = scored and RAC.ReadInteger(score, 0, RAC.MAX_COUNT) or nil
     }, partial)
