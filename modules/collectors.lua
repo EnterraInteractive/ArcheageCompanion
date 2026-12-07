@@ -167,12 +167,17 @@ events:Listen("bagCoverage", { "BAG_UPDATE" }, function(_, container, slot)
 end)
 
 local bagScanActive = false
+local bagScanGeneration = 0
+local bagScanRequested = false
 local function scanBags(complete)
+    bagScanGeneration = bagScanGeneration + 1
+    local generation = bagScanGeneration
     local ok, size = read:Read("BAG", "GetBagNumSlots", 0)
     size = ok and RAC.ReadInteger(size, 1, 3000) or nil
     local limit = size or observedSlots
     local state = { items = {}, missing = 0, count = 0, scanned = 0, slot = 1 }
     local function chunk()
+        if generation ~= bagScanGeneration then return end
         local stop = math.min(state.slot + 59, limit)
         while state.slot <= stop do
             local slot = state.slot
@@ -220,9 +225,13 @@ end
 
 local oldBags
 local function inventory()
-    -- Do not restart an in-flight scan when another bag event or fallback
-    -- arrives. Each pass reads at most 60 slots per scheduler turn.
-    if bagScanActive then return end
+    -- Coalesce changes during a scan into one follow-up pass. The generation
+    -- token also makes queued chunks harmless after leaving the world.
+    if bagScanActive then
+        bagScanRequested = true
+        return
+    end
+    bagScanRequested = false
     scanBags(function(snapshot)
         local partial = snapshot.totalSlots == nil or snapshot.unknownSlots > 0
         if oldBags and oldBags.scannedSlots == snapshot.scannedSlots
@@ -278,6 +287,10 @@ local function inventory()
         events:Publish("inventorySnapshot", previous, snapshot)
         if changed then
             RAC.Economy:QueueItemRecipes(snapshot.items, "X2Craft lookup from bag items")
+        end
+        if bagScanRequested then
+            bagScanRequested = false
+            events:Queue("inventory", 50, inventory)
         end
     end)
 end
@@ -467,13 +480,18 @@ Collectors:Watch("location", location, 8000,
 events:Listen("worldSnapshots", { "ENTERED_WORLD", "LEAVING_WORLD_STARTED", "LEAVING_WORLD_CANCELED" }, function(event)
     oldBags, lastLaborNotice = nil, nil
     if event == "LEAVING_WORLD_STARTED" then
-        bagScanActive = false
+        bagScanGeneration = bagScanGeneration + 1
+        bagScanActive, bagScanRequested = false, false
+        auctionScanGeneration = auctionScanGeneration + 1
     else
         Collectors:Start()
     end
 end)
 events:Listen("labor", read.providers.labor.events, laborNotice)
 events:Listen("market", read.providers.market.events, function()
+    -- Invalidate the prior result set immediately; don't let its queued chunks
+    -- publish stale or mixed observations while the replacement is debounced.
+    auctionScanGeneration = auctionScanGeneration + 1
     events:Queue("market", 75, watchPrices)
 end)
 events:Listen("trade", read.providers.trade.events, tradeRatios)
