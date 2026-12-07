@@ -49,6 +49,21 @@ local function sheepReminders(value)
     end
     return reminders
 end
+local function cropReminders(value)
+    local reminders, seen = {}, {}
+    for index, item in ipairs(tableOrEmpty(value)) do
+        if index > 20 then break end
+        if type(item) == "table" then
+            local name = RAC.CleanText(item.name, 40)
+            local due = RAC.ReadInteger(item.due, 0, MAX_TIMESTAMP)
+            if name and due and not seen[name:lower()] then
+                reminders[#reminders + 1] = { name = name, due = due, ready = item.ready == true }
+                seen[name:lower()] = true
+            end
+        end
+    end
+    return reminders
+end
 
 local saved = tableOrEmpty(stored)
 local preferences = tableOrEmpty(saved.settings)
@@ -104,7 +119,8 @@ RAC.Data = {
         sheepReady = farm.sheepReady == true,
         cropReady = farm.cropReady == true,
         wool = count(farm.wool),
-        sheepReminders = sheepReminders(farm.sheepReminders)
+        sheepReminders = sheepReminders(farm.sheepReminders),
+        cropReminders = cropReminders(farm.cropReminders)
     },
     manualCatches = count(saved.manualCatches),
     trade = {
