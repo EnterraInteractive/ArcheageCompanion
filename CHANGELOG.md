@@ -1,3 +1,9 @@
+# ArcheRage Companion 1.4.5
+
+- Aggregate readable Auction House listing counts, available stock, and weighted average unit buyouts alongside the cheapest listing.
+- Keep cheapest-buyout history independent from listing-depth statistics.
+- Add regression coverage for multiple listings of the same item.
+
 # ArcheRage Companion 1.4.4
 
 - Record equipped item swaps, grade changes, evolving-stat changes, and gear-score changes from the native equipment update event.
