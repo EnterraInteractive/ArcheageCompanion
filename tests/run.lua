@@ -905,6 +905,27 @@ test("Auction results are read in bounded chunks without losing observations", f
     equals(client.auctionScans, 250)
     assert(RAC.Records:Get("market").items["Auction item 1"])
     assert(RAC.Records:Get("market").items["Auction item 250"])
+    equals(RAC.Records:Get("market").scannedListings, 250)
+    equals(RAC.Records:Get("market").listings, 250)
+    assert(not RAC.Records:Get("market").truncated)
+end)
+
+test("Auction result coverage explicitly reports when the client result set exceeds the scan cap", function()
+    local client = Client.Start(root, { data = true })
+    for index = 1, 300 do
+        client.auctions[index] = { name = "Coverage item " .. index, directPrice = 100 + index, stack = 1 }
+    end
+    client:Event("AUCTION_ITEM_SEARCHED")
+    client:Advance(50)
+    client:Advance(50)
+    client:Advance(250)
+    equals(RAC.Records:Get("market").listings, 300)
+    equals(RAC.Records:Get("market").scannedListings, 250)
+    assert(RAC.Records:Get("market").truncated)
+    client.open()
+    client:Page("market")
+    contains(client:Text(), "Auction House coverage: 250 of 300 rows read")
+    contains(client:Text(), "Result limit reached")
 end)
 
 test("Trade can follow the current zone or browse a fixed origin and page through results", function()
