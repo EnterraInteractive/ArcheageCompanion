@@ -65,11 +65,22 @@ function Market:GetText()
         return "Search for an item in the Auction House to see its buyout here."
     end
 
+    local snapshot = RAC.Records:Get("market")
     local lines = {
         string.format("Listing %d of %d  |  %s", self.index, #listings, quote.name),
         "Observed buyout: " .. formatListing(quote.total, quote.units),
         "Rounded unit price: " .. RAC.FormatGold(math.ceil(quote.total / quote.units))
     }
+    local scanned = RAC.ReadInteger(snapshot.scannedListings, 0, 10000)
+    local totalRows = RAC.ReadInteger(snapshot.listings, 0, 10000)
+    if scanned and totalRows then
+        lines[#lines + 1] = string.format("Auction House coverage: %d of %d rows read", scanned, totalRows)
+    end
+    if snapshot.truncated then
+        lines[#lines + 1] = "Result limit reached. Search a narrower item category to inspect more listings."
+    elseif RAC.ReadInteger(snapshot.unreadableListings, 1, 10000) then
+        lines[#lines + 1] = "Some Auction House rows could not be read."
+    end
     local price, historyEntry, previous = economy:ObservedPrice(quote.name)
     local seenAt = economy:PriceSeenAt(historyEntry)
     if seenAt then
