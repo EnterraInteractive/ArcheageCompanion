@@ -1117,7 +1117,7 @@ test("farming supports multiple named crop timers with independent ready alerts"
     contains(client.messages[#client.messages], "Crop timer ready: Clover")
     contains(client:Text(), "Clover: Ready")
     contains(client:Text(), "Rose: 1m 00s left")
-    local restored = Client.Start(root, { stored = client.stored })
+    local restored = Client.Start(root, { stored = client.stored, now = client.now })
     restored.open()
     restored:Page("farming")
     contains(restored:Text(), "Clover: Ready")
