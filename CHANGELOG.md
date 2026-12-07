@@ -1,3 +1,10 @@
+# ArcheRage Companion 1.6.0
+
+- Support up to 20 simultaneous named crop timers with independent countdowns and ready notifications.
+- Restarting a timer with the same crop name updates that timer instead of creating duplicates.
+- Persist and validate crop timer names, due times, and ready states across reloads.
+- Add regression coverage for multiple timers, independent alerts, and restoration.
+
 # ArcheRage Companion 1.5.1
 
 - Sanitize and deduplicate saved custom watch items and enforce the 50-custom-item limit independently of built-in defaults.
