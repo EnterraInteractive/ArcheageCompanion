@@ -1,3 +1,8 @@
+# ArcheRage Companion 1.4.3
+
+- Report exact Auction House scan coverage, unreadable rows, and result sets truncated by the 250-row workload cap.
+- Add regression coverage for Auction House truncation and expose manual workflow execution for the Lua suite.
+
 # ArcheRage Companion 1.4.2
 
 - Coalesce scheduler processing to a 20 Hz cadence instead of walking queues and timers on every rendered frame.
