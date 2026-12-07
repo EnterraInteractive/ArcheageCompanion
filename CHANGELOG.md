@@ -1,3 +1,8 @@
+# ArcheRage Companion 1.4.6
+
+- Show average Wool yield per automatically detected shearing to help evaluate livestock production.
+- Add regression coverage for the yield calculation.
+
 # ArcheRage Companion 1.4.5
 
 - Aggregate readable Auction House listing counts, available stock, and weighted average unit buyouts alongside the cheapest listing.
