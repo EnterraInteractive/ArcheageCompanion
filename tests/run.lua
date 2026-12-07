@@ -928,6 +928,20 @@ test("Auction result coverage explicitly reports when the client result set exce
     contains(client:Text(), "Result limit reached")
 end)
 
+test("Market reports Auction House coverage even when no row has a readable buyout", function()
+    local client = Client.Start(root, { data = true })
+    client.auctions = {
+        { name = "Unpriced item A", stack = 1 },
+        { name = "Unpriced item B", stack = 1 }
+    }
+    client:Event("AUCTION_ITEM_SEARCHED")
+    client:Advance(150)
+    client.open()
+    client:Page("market")
+    contains(client:Text(), "didn’t contain a readable buyout")
+    contains(client:Text(), "Auction House coverage: 2 of 2 rows read")
+end)
+
 test("Trade can follow the current zone or browse a fixed origin and page through results", function()
     local client = Client.Start(root)
     client.playerName = "Test Character"
