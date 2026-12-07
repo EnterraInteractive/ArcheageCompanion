@@ -1,4 +1,4 @@
-ARCHERAGE COMPANION 1.4.4
+ARCHERAGE COMPANION 1.4.5
 =========================
 
 Click the Companion button on the left side of your HUD to open or
@@ -39,9 +39,9 @@ Open Data details for the full source, coverage limits and manual options.
   and bag quantities. Auction quotes show when they were seen. The
   margin appears when Companion has prices for every material. The game reports demand by pack and omits the
   destination. Log a delivery keeps your actual profit and trip time.
-- Market shows readable buyouts from your latest Auction House results
-  and compares them with previous observations. Each buyout shows the
-  last time Companion saw it. The page reports scanned Auction House rows,
+- Market shows the cheapest readable buyout, total readable listing depth,
+  available units and weighted average unit buyout from your latest Auction
+  House results. It compares cheapest buyouts with previous observations. The page reports scanned Auction House rows,
   unreadable rows, and when a result set exceeds the 250-row scan cap.
   Set a price opens optional saved references.
 - Atlas records recent zones automatically. Personal notes are optional.
