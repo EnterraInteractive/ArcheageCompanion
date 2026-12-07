@@ -31,16 +31,25 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Read addon version
+        id: version
+        run: |
+          VERSION=$(sed -n 's/^[[:space:]]*VERSION = "\([^"]*\)".*/\1/p' modules/core.lua | head -n 1)
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Create installable addon archive
+        env:
+          ADDON_VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p dist package/ArcheRageCompanion
           cp -R toc.g main.lua modules documents art package/ArcheRageCompanion/
-          (cd package && zip -r ../dist/ArcheRageCompanion-1.4.3.zip ArcheRageCompanion)
+          (cd package && zip -r "../dist/ArcheRageCompanion-$ADDON_VERSION.zip" ArcheRageCompanion)
 
       - name: Upload installable addon
         uses: actions/upload-artifact@v4
         with:
-          name: ArcheRageCompanion-1.4.3
-          path: dist/ArcheRageCompanion-1.4.3.zip
+          name: ArcheRageCompanion-${{ steps.version.outputs.version }}
+          path: dist/ArcheRageCompanion-${{ steps.version.outputs.version }}.zip
           if-no-files-found: error
           retention-days: 30
