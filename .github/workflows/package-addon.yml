@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir -p dist package/ArcheRageCompanion
           cp -R toc.g main.lua modules documents art package/ArcheRageCompanion/
-          zip -r dist/ArcheRageCompanion-1.4.3.zip package/ArcheRageCompanion
+          (cd package && zip -r ../dist/ArcheRageCompanion-1.4.3.zip ArcheRageCompanion)
 
       - name: Upload installable addon
         uses: actions/upload-artifact@v4
