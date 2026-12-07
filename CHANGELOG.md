@@ -1,3 +1,8 @@
+# ArcheRage Companion 1.5.1
+
+- Sanitize and deduplicate saved custom watch items and enforce the 50-custom-item limit independently of built-in defaults.
+- Update manual-price UI and regression coverage for custom item names and persistence.
+
 # ArcheRage Companion 1.5.0
 
 - Allow players to add, select, and maintain up to 50 custom Auction House watch items.
