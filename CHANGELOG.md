@@ -1,3 +1,9 @@
+# ArcheRage Companion 1.4.9
+
+- Show up to five recent observed unit prices for the selected Auction House item.
+- Warn when the selected buyout observation is more than 24 hours old.
+- Add regression coverage for recent price history.
+
 # ArcheRage Companion 1.4.8
 
 - Show each trade-pack ingredient's required quantity, bag stock, and shortfall.
