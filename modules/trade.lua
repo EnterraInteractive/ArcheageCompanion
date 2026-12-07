@@ -145,15 +145,32 @@ function Trade:ReferenceText()
     lines[#lines + 1] = ""
     if materials then
         lines[#lines + 1] = "Materials for one pack"
+        local possiblePacks
+        if completeBag then possiblePacks = math.huge end
         for _, item in ipairs(materials) do
-            local stockText = item.own and ("  |  " .. item.own .. " in bag") or ""
             local price = "Price needed"
             if item.cost then
                 local label = item.source == "viewed buyout" and "Auction House" or "saved price"
                 if item.seenAt then label = "seen " .. os.date("%m/%d %H:%M", item.seenAt) end
                 price = RAC.FormatGold(item.cost) .. " (" .. label .. ")"
             end
-            lines[#lines + 1] = string.format("%d %s%s  |  %s", item.count, item.name, stockText, price)
+            if item.own ~= nil then
+                local short = math.max(0, item.count - item.own)
+                lines[#lines + 1] = string.format("%d %s  |  %d/%d in bag  |  %d short  |  %s",
+                    item.count, item.name, item.own, item.count, short, price)
+                if possiblePacks then
+                    possiblePacks = math.min(possiblePacks, math.floor(item.own / item.count))
+                end
+            else
+                lines[#lines + 1] = string.format("%d %s  |  bag count unknown  |  %s",
+                    item.count, item.name, price)
+                possiblePacks = nil
+            end
+        end
+        if possiblePacks and possiblePacks ~= math.huge then
+            lines[#lines + 1] = string.format("Materials in bag support: %d complete pack(s)", possiblePacks)
+        elseif not completeBag then
+            lines[#lines + 1] = "Pack capacity withheld: main-bag scan is incomplete."
         end
     else
         lines[#lines + 1] = "Folio105 has a payout reference for this pack. Check the recipe for its materials."
