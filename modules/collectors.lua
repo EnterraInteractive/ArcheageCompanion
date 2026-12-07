@@ -182,6 +182,7 @@ local function scanBags(complete)
                     bagScanActive = false
                     return
                 end
+                state.slot = limit + 1
                 break
             end
             state.scanned = slot
@@ -465,7 +466,9 @@ Collectors:Watch("location", location, 8000,
 
 events:Listen("worldSnapshots", { "ENTERED_WORLD", "LEAVING_WORLD_STARTED", "LEAVING_WORLD_CANCELED" }, function(event)
     oldBags, lastLaborNotice = nil, nil
-    if event ~= "LEAVING_WORLD_STARTED" then
+    if event == "LEAVING_WORLD_STARTED" then
+        bagScanActive = false
+    else
         Collectors:Start()
     end
 end)
