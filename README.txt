@@ -1,4 +1,4 @@
-ARCHERAGE COMPANION 1.4.6
+ARCHERAGE COMPANION 1.4.7
 =========================
 
 Click the Companion button on the left side of your HUD to open or
