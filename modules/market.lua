@@ -59,10 +59,23 @@ function Market:GetText()
     local quote = listings[self.index]
     if not quote then
         local results = RAC.Records:Get("market")
+        local lines = {}
         if RAC.ReadInteger(results.listings, 1, RAC.MAX_COUNT) then
-            return "The last Auction House results didn’t contain a readable buyout."
+            lines[#lines + 1] = "The last Auction House results didn’t contain a readable buyout."
+        else
+            lines[#lines + 1] = "Search for an item in the Auction House to see its buyout here."
         end
-        return "Search for an item in the Auction House to see its buyout here."
+        local scanned = RAC.ReadInteger(results.scannedListings, 0, 10000)
+        local totalRows = RAC.ReadInteger(results.listings, 0, 10000)
+        if scanned and totalRows then
+            lines[#lines + 1] = string.format("Auction House coverage: %d of %d rows read", scanned, totalRows)
+        end
+        if results.truncated then
+            lines[#lines + 1] = "Result limit reached. Search a narrower item category to inspect more listings."
+        elseif RAC.ReadInteger(results.unreadableListings, 1, 10000) then
+            lines[#lines + 1] = "Some Auction House rows could not be read."
+        end
+        return table.concat(lines, "\n")
     end
 
     local snapshot = RAC.Records:Get("market")
