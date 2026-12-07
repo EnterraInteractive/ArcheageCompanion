@@ -1,3 +1,9 @@
+# ArcheRage Companion 1.4.7
+
+- Show per-ingredient bag quantities and missing amounts for discovered game recipes.
+- Calculate the maximum complete recipe batches and output quantity supported by a complete main-bag scan; withhold the result when bag coverage is incomplete.
+- Add simulated-client regression coverage for crafting stock calculations.
+
 # ArcheRage Companion 1.4.6
 
 - Show average Wool yield per automatically detected shearing to help evaluate livestock production.
