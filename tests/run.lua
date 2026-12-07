@@ -972,8 +972,9 @@ test("inventory and auction scan chunks stop when leaving the world", function()
     equals(client.auctionScans, 40)
 
     client:Event("LEAVING_WORLD_STARTED")
+    local bagScansAtExit = client.bagItemScans
     client:Advance(500)
-    equals(client.bagItemScans, 60)
+    equals(client.bagItemScans, bagScansAtExit)
     equals(client.auctionScans, 40)
 
     client:Event("LEAVING_WORLD_CANCELED")
