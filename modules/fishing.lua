@@ -52,16 +52,19 @@ end
 function Fishing:Sample()
     local available, target = api:Read("UNIT", "GetTargetUnitId")
     local slot, warning = detectSlot(available and target)
+    local previousWarning = self.warning
     self.warning = not available and "Fishing detection is unavailable." or warning
     if available and not warning and not RAC.Capabilities.results.fishing then
         RAC.Capabilities:Report("fishing", os.time(), "X2Unit target and buff reads", true)
     end
 
     if not slot then
-        if self:EndSequence() then
+        local ended = self:EndSequence()
+        if ended then
             self:Persist()
+        elseif previousWarning ~= self.warning then
+            RAC.Records:Refresh()
         end
-        RAC.Records:Refresh()
         return
     end
     if target ~= self.target then
@@ -78,7 +81,6 @@ function Fishing:Sample()
         self:Persist()
         RAC.Notify("Fishing: use mode action-bar slot " .. slot .. ".")
     end
-    RAC.Records:Refresh()
 end
 
 local function schedule()
