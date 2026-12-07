@@ -45,7 +45,7 @@ Companion is an observation and planning addon. It does not automate fishing, ha
 
 ## Performance design
 
-The shared event scheduler coalesces routine work at a 20 Hz cadence. Inventory reads are split into batches of at most 60 slots, and Auction House reads into batches of at most 40 rows. Unchanged inventory snapshots do not trigger repeated recipe discovery. These are workload bounds, not a claim of measured FPS improvement; actual performance must be profiled in the game client.
+The shared event scheduler coalesces routine work at a 20 Hz cadence. Inventory reads are split into batches of at most 60 slots, and Auction House reads into batches of at most 40 rows. Unchanged inventory snapshots do not trigger repeated recipe discovery. Auction House scans inspect up to 250 rows per search and report the number scanned, unreadable rows, and whether the result set exceeded that cap. These are workload bounds, not a claim of measured FPS improvement; actual performance must be profiled in the game client.
 
 ## Saved data
 
