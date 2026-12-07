@@ -1,0 +1,117 @@
+local listingActions = { "Next listing", "Set a price" }
+local Market = { actions = listingActions, index = 1, watchIndex = 1 }
+RAC.Modules.market = Market
+
+local economy = RAC.Economy
+local watch = {}
+local seen = {}
+for _, item in ipairs(type(RAC.Config.watchlist) == "table" and RAC.Config.watchlist or {}) do
+    local name = type(item) == "table" and RAC.CleanText(item.name, 72)
+    if name and not seen[name] then
+        seen[name] = true
+        watch[#watch + 1] = name
+    end
+end
+
+local function formatListing(total, units)
+    return string.format("%s for %d units", RAC.FormatGold(total), units)
+end
+
+function Market:Listings()
+    local current = RAC.Records:Get("market")
+    local items = current.items
+    if self.snapshot ~= items then
+        self.snapshot = items
+        self.listings = {}
+        self.index = 1
+        for name, item in pairs(type(items) == "table" and items or {}) do
+            local clean = RAC.CleanText(name, 112)
+            local total = type(item) == "table" and RAC.ReadCopper(item.total)
+            local units = total and RAC.ReadInteger(item.units, 1, RAC.MAX_COUNT)
+            if clean and units and total > 0 then
+                self.listings[#self.listings + 1] = { name = clean, total = total, units = units }
+            end
+        end
+        table.sort(self.listings, function(a, b) return a.name < b.name end)
+    end
+    return self.listings or {}
+end
+
+function Market:Values()
+    local name = watch[self.watchIndex]
+    return { name and RAC.Data.prices[name] or "" }
+end
+
+function Market:GetText()
+    if self.manual then
+        local name = watch[self.watchIndex]
+        if not name then
+            return "No manual watch items configured."
+        end
+        local price = RAC.ReadCopper(RAC.Data.prices[name])
+        local lines = { "Manual reference for " .. name, price and RAC.FormatGold(price) or "No price entered." }
+        local observed, listing = economy:ObservedPrice(name)
+        if observed then lines[#lines + 1] = "Latest observed buyout: " .. formatListing(listing.total, listing.units) end
+        return table.concat(lines, "\n")
+    end
+
+    local listings = self:Listings()
+    local quote = listings[self.index]
+    if not quote then
+        local results = RAC.Records:Get("market")
+        if RAC.ReadInteger(results.listings, 1, RAC.MAX_COUNT) then
+            return "The last Auction House results didn’t contain a readable buyout."
+        end
+        return "Search for an item in the Auction House to see its buyout here."
+    end
+
+    local lines = {
+        string.format("Listing %d of %d  |  %s", self.index, #listings, quote.name),
+        "Observed buyout: " .. formatListing(quote.total, quote.units),
+        "Rounded unit price: " .. RAC.FormatGold(math.ceil(quote.total / quote.units))
+    }
+    local price, historyEntry, previous = economy:ObservedPrice(quote.name)
+    local seenAt = economy:PriceSeenAt(historyEntry)
+    if seenAt then
+        lines[#lines + 1] = "Seen in the Auction House  " .. os.date("%m/%d %H:%M", seenAt)
+    end
+    if price and previous then
+        lines[#lines + 1] = "Change in rounded unit price: " .. RAC.FormatGold(math.ceil(price) - math.ceil(previous))
+    end
+    local saved = RAC.ReadCopper(RAC.Data.prices[quote.name])
+    if saved then lines[#lines + 1] = "Saved manual reference: " .. RAC.FormatGold(saved) end
+    return table.concat(lines, "\n")
+end
+
+function Market:Action(index, values)
+    if not self.manual then
+        if index == 2 then
+            self.manual = true
+            self.fields = { "Manual price (copper)" }
+            self.actions = { "Save Price", "Next Watch Item", "Back to Listings" }
+            return false, true
+        end
+        local listings = self:Listings()
+        if #listings > 0 then self.index = self.index % #listings + 1 end
+        return
+    end
+    if index == 3 then
+        self.manual, self.fields = false, nil
+        self.actions = listingActions
+        return false, true
+    end
+    local name = watch[self.watchIndex]
+    if not name then return end
+    if index == 2 then
+        self.watchIndex = self.watchIndex % #watch + 1
+        return false, true
+    end
+    local price = RAC.ReadCopper(values[1])
+    if not price then
+        RAC.SetStatus("Enter a whole, nonnegative copper price.", "error")
+        return
+    end
+    RAC.Data.prices[name] = price
+    RAC.SetStatus("Price saved for " .. name .. ".")
+    return true
+end
