@@ -1,6 +1,6 @@
 -- Shared runtime for ArcheRage Companion.
 RAC = {
-    VERSION = "1.5.0",
+    VERSION = "1.5.1",
     NAME = "ArcheRage Companion",
     MAX_COPPER = 999999999999,
     MAX_COUNT = 2147483647,
