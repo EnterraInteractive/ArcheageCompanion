@@ -2,7 +2,7 @@
 
 ArcheRage Companion is a lightweight in-game companion hub for ArcheRage. It brings fishing cues, farming reminders, trade-pack planning, crafting estimates, inventory observations, gear details, market observations, and zone history into one addon window.
 
-**Current addon version:** 1.4.3  
+**Current addon version:** 1.4.4  
 **Game API reference tested against:** ArcheRage 10.0.2.9.UK r650863  
 **Runtime:** ArcheRage's Lua addon environment
 
@@ -19,7 +19,7 @@ ArcheRage Companion is a lightweight in-game companion hub for ArcheRage. It bri
 | Page | What it does |
 | --- | --- |
 | Overview | Character name, level, class, proficiencies, last recognized labor regeneration notice, and upcoming sheep reminders |
-| Gear | Equipped item details and a persistent manual review checklist |
+| Gear | Equipped item details, automatic equipment-change and stat-reroll history, gear-score changes, and a persistent manual review checklist |
 | Inventory | Main-bag item quantities, comparable snapshot deltas, and category notes |
 | Fishing | Sport-fishing action-bar cues, session statistics, and manual catch logging |
 | Farming | Correlated sheep-shearing/Wool receipts, per-pen estimated reminders, crop reminders, and manual harvest notes |
@@ -59,7 +59,7 @@ Run the simulated-client regression suite from the repository root with Lua 5.1:
 lua5.1 tests/run.lua
 ```
 
-The suite loads the same `toc.g` manifest used by the addon and exercises UI navigation, event handling, storage recovery, farming receipt correlation, inventory snapshots, crafting, trade calculations, and bounded inventory/Auction House scans. It is a simulation, not a substitute for testing in the live ArcheRage client.
+The suite loads the same `toc.g` manifest used by the addon and exercises UI navigation, event handling, storage recovery, farming receipt correlation, inventory snapshots, crafting, trade calculations, bounded inventory/Auction House scans, and equipment progression history. It is a simulation, not a substitute for testing in the live ArcheRage client.
 
 The GitHub Actions workflow runs this suite for pushes and pull requests.
 
