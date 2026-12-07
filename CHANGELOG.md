@@ -1,0 +1,57 @@
+# ArcheRage Companion 1.4.1
+
+- Listen for labor regeneration notices with a verified message format and show the last reported total with its time. The local API inventory marks the old labor getters restricted.
+- Show when ingredient buyouts were last seen on Trade Packs and Market. Keep price-change history separate from repeated observations.
+- Show the last Wool receipt and keep a manual catch count independent of fishing cues.
+
+# ArcheRage Companion 1.4.0
+
+- Added a sidebar, clearer page headings and readable status summaries.
+- Moved source coverage and manual requirements to a Data details button on each page.
+- Added Trade Packs filters for origin, destination and pack name, with clickable route results.
+- Show the next estimated sheep reminder on Overview and put automatic shearing records first on Farming.
+
+# ArcheRage Companion 1.3.1
+
+- Added Folio105 pack materials and payout benchmarks for seven destinations.
+- Trade prioritizes packs from your zone and estimates material costs from previously observed prices.
+- Display native specialty demand as a percentage and keep unscoped demand separate from route references.
+
+# ArcheRage Companion 1.3.0
+
+- Find recipes from observed products and show bag quantities and price estimates automatically.
+- Show the current auction listings before optional manual price references.
+- Record zone visits and capture specialty sale signals as they appear.
+- Read labor pools separately when a verified total is unavailable.
+- Extend partial bag scans with observed slots and report collector health.
+- Keep equipped item details separate from the compact gear review checklist.
+
+# ArcheRage Companion 1.2.1
+
+- Added a draggable compass icon on the HUD that opens and closes Companion.
+- Save the icon position between sessions.
+
+# ArcheRage Companion 1.2.0
+
+- Added a generated ArcheRage API catalog and runtime capability registry.
+- Routed game observations through a shared event receiver, scheduler, and record store.
+- Added Wool detection from the verified sheep shearing pattern and per-harvest estimated reminders.
+- Added character, equipment, labor, proficiency, inventory, crafting, auction, and specialty observations where the client exposes usable data.
+- Added shared economy estimates with material requirements, listing history, delivery receipts, and profit rates.
+- Added source and last update displays. Preserved manual controls and migrated existing saved values.
+- Added two storage revisions and retries to recover from failed writes.
+
+# ArcheRage Companion 1.1.0
+
+- Fixed the fishing update callback and made its polling independent of frame rate.
+- Replaced experimental keybinding changes with action-bar cues and session statistics.
+- Added in-game editing for timers, trade records, recipe costs, location notes, and market prices.
+- Save preferences and tracker records using ArcheRage addon storage.
+- Added live countdowns, reminder notifications, a working compact layout, and signed currency formatting.
+- Added Lua tests for the manifest, window and tracker interactions, and storage recovery.
+
+# ArcheRage Companion 1.0.0
+
+- Introduced a shared addon hub with eight sections and shared settings.
+- Integrated SmartFisherman detection and session statistics.
+- Added farming timers, trade log, crafting calculator, gear checklist, atlas notes, inventory notes, and market watchlist.
