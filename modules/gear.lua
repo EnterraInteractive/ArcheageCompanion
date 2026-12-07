@@ -58,6 +58,11 @@ function Gear:GetText()
                     lines[#lines + 1] = string.format("Slot %s: %s -> %s",
                         tostring(change.slot or "?"), tostring(change.from or "Unknown"),
                         tostring(change.to or "Unknown"))
+                    if change.fromGrade ~= change.toGrade and change.toGrade then
+                        lines[#lines + 1] = string.format("  Grade: %s -> %s",
+                            tostring(change.fromGrade or "none"), tostring(change.toGrade))
+                    end
+                    if change.statsChanged then lines[#lines + 1] = "  Equipment stats changed" end
                 end
             end
             if at then lines[#lines + 1] = "Changed " .. os.date("%m/%d %H:%M", at) end
