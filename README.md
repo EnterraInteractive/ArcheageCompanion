@@ -8,11 +8,12 @@ ArcheRage Companion is a lightweight in-game companion hub for ArcheRage. It bri
 
 ## Install
 
-1. Download the repository as a ZIP, or download a release when one is published.
-2. Extract the `ArcheRageCompanion` folder into the ArcheRage Addons directory alongside your other addons.
-3. Keep the folder structure intact. The `toc.g` manifest must remain at the addon folder root, and the `art/companion.dds` asset must remain under `art/`.
-4. Restart the game client or reload addons using the method supported by your client.
-5. Click the Companion HUD icon to open the window. Drag the icon to reposition it. The ESC menu also provides an entry.
+1. Download the repository source ZIP, or use the installable ZIP produced by the GitHub Actions packaging workflow when a successful run is available.
+2. For the source ZIP, extract `ArcheageCompanion-main` and rename that folder to `ArcheRageCompanion`. The packaged ZIP already uses the correct folder name.
+3. Place the `ArcheRageCompanion` folder in the ArcheRage Addons directory alongside your other addons.
+4. Keep the folder structure intact. The `toc.g` manifest must remain at the addon folder root, and `art/companion.dds` must remain under `art/`.
+5. Restart the game client or reload addons using the method supported by your client.
+6. Click the Companion HUD icon to open the window. Drag the icon to reposition it. The ESC menu also provides an entry.
 
 ## Features
 
