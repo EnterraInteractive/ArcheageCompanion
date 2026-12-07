@@ -166,103 +166,119 @@ events:Listen("bagCoverage", { "BAG_UPDATE" }, function(_, container, slot)
     end
 end)
 
-local function scanBags()
+local bagScanActive = false
+local function scanBags(complete)
     local ok, size = read:Read("BAG", "GetBagNumSlots", 0)
     size = ok and RAC.ReadInteger(size, 1, 3000) or nil
-    local items = {}
-    local missing = 0
-    local count = 0
-    local scanned = 0
-    for slot = 1, size or observedSlots do
-        local found, info = read:Read("BAG", "GetBagItemInfo", 0, slot)
-        if not found then
-            if size or slot == 1 then
-                return
+    local limit = size or observedSlots
+    local state = { items = {}, missing = 0, count = 0, scanned = 0, slot = 1 }
+    local function chunk()
+        local stop = math.min(state.slot + 59, limit)
+        while state.slot <= stop do
+            local slot = state.slot
+            local found, info = read:Read("BAG", "GetBagItemInfo", 0, slot)
+            if not found then
+                if size or slot == 1 then
+                    bagScanActive = false
+                    return
+                end
+                break
             end
-            break
-        end
-        scanned = slot
-        if type(info) == "table" then
-            local name = RAC.CleanText(info.name, 112)
-            local id = itemType(info)
-            local amount = quantity(info)
-            if (id or name) and amount then
-                local key = id and ("id:" .. id) or ("name:" .. name)
-                local previous = items[key]
-                items[key] = { name = name, itemType = id, quantity = amount + (previous and previous.quantity or 0) }
-                count = count + 1
-            else
-                missing = missing + 1
+            state.scanned = slot
+            if type(info) == "table" then
+                local name = RAC.CleanText(info.name, 112)
+                local id = itemType(info)
+                local amount = quantity(info)
+                if (id or name) and amount then
+                    local key = id and ("id:" .. id) or ("name:" .. name)
+                    local previous = state.items[key]
+                    state.items[key] = {
+                        name = name, itemType = id,
+                        quantity = amount + (previous and previous.quantity or 0)
+                    }
+                    state.count = state.count + 1
+                else
+                    state.missing = state.missing + 1
+                end
             end
+            state.slot = slot + 1
         end
+        if state.slot <= limit then
+            events:Queue("inventoryScan", 50, chunk)
+            return
+        end
+        bagScanActive = false
+        complete({
+            items = state.items, countedSlots = state.count, totalSlots = size,
+            scannedSlots = state.scanned, unknownSlots = state.missing
+        })
     end
-    local snapshot = { items = items, countedSlots = count, totalSlots = size, scannedSlots = scanned, unknownSlots = missing }
-    return snapshot
+    bagScanActive = true
+    chunk()
 end
 
 local oldBags
 local function inventory()
-    local snapshot = scanBags()
-    if not snapshot then
-        return
-    end
-    local partial = snapshot.totalSlots == nil or snapshot.unknownSlots > 0
-    if oldBags and oldBags.scannedSlots == snapshot.scannedSlots
-        and oldBags.unknownSlots == 0 and snapshot.unknownSlots == 0 then
-        local added, removed = 0, 0
-        local changes = {}
-        for key, item in pairs(snapshot.items) do
-            local old = oldBags.items[key]
-            local net = item.quantity - (old and old.quantity or 0)
-            if net ~= 0 then
-                changes[key] = { name = item.name, net = net }
-                added = added + math.max(0, net)
-                removed = removed + math.max(0, -net)
+    -- Do not restart an in-flight scan when another bag event or fallback
+    -- arrives. Each pass reads at most 60 slots per scheduler turn.
+    if bagScanActive then return end
+    scanBags(function(snapshot)
+        local partial = snapshot.totalSlots == nil or snapshot.unknownSlots > 0
+        if oldBags and oldBags.scannedSlots == snapshot.scannedSlots
+            and oldBags.unknownSlots == 0 and snapshot.unknownSlots == 0 then
+            local added, removed = 0, 0
+            local changes = {}
+            for key, item in pairs(snapshot.items) do
+                local old = oldBags.items[key]
+                local net = item.quantity - (old and old.quantity or 0)
+                if net ~= 0 then
+                    changes[key] = { name = item.name, net = net }
+                    added = added + math.max(0, net)
+                    removed = removed + math.max(0, -net)
+                end
+            end
+            for key, item in pairs(oldBags.items) do
+                if not snapshot.items[key] then
+                    removed = removed + item.quantity
+                    changes[key] = { name = item.name, net = -item.quantity }
+                end
+            end
+            if next(changes) then
+                local delta = { added = added, removed = removed, items = changes, scannedSlots = snapshot.scannedSlots }
+                local source = "Difference between two bag snapshots"
+                records:Log("inventoryChange", source, delta, 40)
+                records:Put("inventoryChange", source, delta, partial)
             end
         end
-        for key, item in pairs(oldBags.items) do
-            if not snapshot.items[key] then
-                removed = removed + item.quantity
-                changes[key] = { name = item.name, net = -item.quantity }
+        local previous = oldBags
+        local changed = previous == nil
+            or previous.scannedSlots ~= snapshot.scannedSlots
+            or previous.totalSlots ~= snapshot.totalSlots
+            or previous.unknownSlots ~= snapshot.unknownSlots
+        if not changed then
+            for key, item in pairs(snapshot.items) do
+                local old = previous.items[key]
+                if not old or old.quantity ~= item.quantity or old.name ~= item.name then
+                    changed = true
+                    break
+                end
             end
         end
-        if next(changes) then
-            local delta = { added = added, removed = removed, items = changes, scannedSlots = snapshot.scannedSlots }
-            local source = "Difference between two bag snapshots"
-            records:Log("inventoryChange", source, delta, 40)
-            records:Put("inventoryChange", source, delta, partial)
-        end
-    end
-    local previous = oldBags
-    local changed = previous == nil
-        or previous.scannedSlots ~= snapshot.scannedSlots
-        or previous.totalSlots ~= snapshot.totalSlots
-        or previous.unknownSlots ~= snapshot.unknownSlots
-    if not changed then
-        for key, item in pairs(snapshot.items) do
-            local old = previous.items[key]
-            if not old or old.quantity ~= item.quantity or old.name ~= item.name then
-                changed = true
-                break
+        if not changed then
+            for key in pairs(previous.items) do
+                if not snapshot.items[key] then
+                    changed = true
+                    break
+                end
             end
         end
-    end
-    if not changed then
-        for key in pairs(previous.items) do
-            if not snapshot.items[key] then
-                changed = true
-                break
-            end
+        oldBags = snapshot
+        records:Put("inventory", "X2Bag main inventory", snapshot, partial)
+        events:Publish("inventorySnapshot", previous, snapshot)
+        if changed then
+            RAC.Economy:QueueItemRecipes(snapshot.items, "X2Craft lookup from bag items")
         end
-    end
-    oldBags = snapshot
-    records:Put("inventory", "X2Bag main inventory", snapshot, partial)
-    events:Publish("inventorySnapshot", previous, snapshot)
-    -- Recipe discovery is useful only when the bag's item set changes. Avoid
-    -- rebuilding the same lookup batch on every five-second fallback scan.
-    if changed then
-        RAC.Economy:QueueItemRecipes(snapshot.items, "X2Craft lookup from bag items")
-    end
+    end)
 end
 
 local function buyout(value)
