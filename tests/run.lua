@@ -877,6 +877,18 @@ test("Trade filters routes and keeps a selected pack open as game prices and bag
     for _, plan in ipairs(plans) do assert(plan.origin ~= plan.destination) end
 end)
 
+test("Large inventory scans yield between bounded batches", function()
+    local client = Client.Start(root, { data = true })
+    client.bagSlots = 180
+    client:Advance(100)
+    equals(client.bagItemScans, 60)
+    client:Advance(50)
+    equals(client.bagItemScans, 120)
+    client:Advance(50)
+    equals(client.bagItemScans, 180)
+    equals(RAC.Records:Get("inventory").scannedSlots, 180)
+end)
+
 test("Auction results are read in bounded chunks without losing observations", function()
     local client = Client.Start(root, { data = true })
     for index = 1, 250 do
