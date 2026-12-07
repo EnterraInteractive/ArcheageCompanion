@@ -918,7 +918,7 @@ test("Auction result coverage explicitly reports when the client result set exce
     client:Event("AUCTION_ITEM_SEARCHED")
     client:Advance(50)
     client:Advance(50)
-    client:Advance(250)
+    client:Advance(300)
     equals(RAC.Records:Get("market").listings, 300)
     equals(RAC.Records:Get("market").scannedListings, 250)
     assert(RAC.Records:Get("market").truncated)
