@@ -3,7 +3,7 @@ local Economy = {}
 RAC.Economy = Economy
 
 local data = RAC.Data.economy
-for _, key in ipairs({ "recipes", "gameRecipes", "prices", "deliveries" }) do
+for _, key in ipairs({ "recipes", "gameRecipes", "prices", "deliveries", "watchlist" }) do
     if type(data[key]) ~= "table" then
         data[key] = {}
     end
