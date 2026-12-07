@@ -163,10 +163,22 @@ local function gear()
             local afterId = type(after) == "table" and after.itemType or nil
             local beforeGrade = type(before) == "table" and before.grade or nil
             local afterGrade = type(after) == "table" and after.grade or nil
-            if beforeName ~= afterName or beforeId ~= afterId or beforeGrade ~= afterGrade then
+            local beforeStats = type(before) == "table" and before.modifiers or {}
+            local afterStats = type(after) == "table" and after.modifiers or {}
+            local statsChanged = false
+            for stat, value in pairs(beforeStats) do
+                if afterStats[stat] ~= value then statsChanged = true; break end
+            end
+            if not statsChanged then
+                for stat, value in pairs(afterStats) do
+                    if beforeStats[stat] ~= value then statsChanged = true; break end
+                end
+            end
+            if beforeName ~= afterName or beforeId ~= afterId or beforeGrade ~= afterGrade or statsChanged then
                 changes[#changes + 1] = {
                     slot = slot, from = beforeName or "Empty", to = afterName or "Empty",
-                    fromGrade = beforeGrade, toGrade = afterGrade
+                    fromGrade = beforeGrade, toGrade = afterGrade,
+                    statsChanged = statsChanged
                 }
             end
         end
