@@ -47,7 +47,24 @@ end
 
 function Market:Values()
     local name = watch[self.watchIndex]
-    return { name and RAC.Data.prices[name] or "" }
+    return { name or "", name and RAC.Data.prices[name] or "" }
+end
+
+local function selectOrAddWatchItem(value)
+    local name = RAC.CleanText(value, 72)
+    if not name then return nil, "Enter an item name." end
+    local key = name:lower()
+    for index, existing in ipairs(watch) do
+        if existing:lower() == key then
+            Market.watchIndex = index
+            return existing
+        end
+    end
+    if #watch >= 50 then return nil, "The custom watchlist is full (50 items)." end
+    watch[#watch + 1] = name
+    RAC.Data.economy.watchlist[#RAC.Data.economy.watchlist + 1] = name
+    Market.watchIndex = #watch
+    return name, nil, true
 end
 
 function Market:GetText()
@@ -137,8 +154,8 @@ function Market:Action(index, values)
     if not self.manual then
         if index == 2 then
             self.manual = true
-            self.fields = { "Manual price (copper)" }
-            self.actions = { "Save Price", "Next Watch Item", "Back to Listings" }
+            self.fields = { "Watch item name", "Manual price (copper)" }
+            self.actions = { "Save Price", "Add / Select Item", "Back to Listings" }
             return false, true
         end
         local listings = self:Listings()
@@ -150,13 +167,36 @@ function Market:Action(index, values)
         self.actions = listingActions
         return false, true
     end
-    local name = watch[self.watchIndex]
-    if not name then return end
     if index == 2 then
-        self.watchIndex = self.watchIndex % #watch + 1
+        local typed = RAC.CleanText(values[1], 72)
+        local current = watch[self.watchIndex]
+        if typed and (not current or typed:lower() ~= current:lower()) then
+            local selected, reason, added = selectOrAddWatchItem(typed)
+            if not selected then
+                RAC.SetStatus(reason, "error")
+                return
+            end
+            RAC.SetStatus(added and ("Added " .. selected .. " to the watchlist.") or ("Selected " .. selected .. "."))
+        else
+            self.watchIndex = self.watchIndex % #watch + 1
+        end
         return false, true
     end
-    local price = RAC.ReadCopper(values[1])
+    local name = watch[self.watchIndex]
+    local typed = RAC.CleanText(values[1], 72)
+    if typed and (not name or typed:lower() ~= name:lower()) then
+        local selected, reason = selectOrAddWatchItem(typed)
+        if not selected then
+            RAC.SetStatus(reason, "error")
+            return
+        end
+        name = selected
+    end
+    if not name then
+        RAC.SetStatus("Add a watch item first.", "error")
+        return
+    end
+    local price = RAC.ReadCopper(values[2])
     if not price then
         RAC.SetStatus("Enter a whole, nonnegative copper price.", "error")
         return
