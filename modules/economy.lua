@@ -8,6 +8,20 @@ for _, key in ipairs({ "recipes", "gameRecipes", "prices", "deliveries", "watchl
         data[key] = {}
     end
 end
+local customWatchlist, knownWatchItems = {}, {}
+for _, item in ipairs(type(RAC.Config.watchlist) == "table" and RAC.Config.watchlist or {}) do
+    local name = type(item) == "table" and RAC.CleanText(item.name, 72)
+    if name then knownWatchItems[name:lower()] = true end
+end
+for _, value in ipairs(data.watchlist) do
+    local name = RAC.CleanText(value, 72)
+    local key = name and name:lower()
+    if name and not knownWatchItems[key] and #customWatchlist < 50 then
+        customWatchlist[#customWatchlist + 1] = name
+        knownWatchItems[key] = true
+    end
+end
+data.watchlist = customWatchlist
 
 local function priceKey(name)
     return name and name:lower()
