@@ -1,3 +1,9 @@
+# ArcheRage Companion 1.5.0
+
+- Allow players to add, select, and maintain up to 50 custom Auction House watch items.
+- Support manual copper prices for custom watch items and restore those prices across client reloads.
+- Add regression coverage for custom watchlist and price persistence.
+
 # ArcheRage Companion 1.4.9
 
 - Show up to five recent observed unit prices for the selected Auction House item.
