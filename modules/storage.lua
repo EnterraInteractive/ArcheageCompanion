@@ -56,7 +56,7 @@ local function cropReminders(value)
         if type(item) == "table" then
             local name = RAC.CleanText(item.name, 40)
             local due = RAC.ReadInteger(item.due, 0, MAX_TIMESTAMP)
-            if name and due and not seen[name:lower()] then
+            if name and due and (due > 0 or item.ready == true) and not seen[name:lower()] then
                 reminders[#reminders + 1] = { name = name, due = due, ready = item.ready == true }
                 seen[name:lower()] = true
             end
