@@ -853,7 +853,7 @@ test("Trade filters routes and keeps a selected pack open as game prices and bag
     client:Event("AUCTION_ITEM_SEARCHED")
     client:Advance(100)
     contains(client:Text(), "5 Apple  |  0/5 in bag  |  5 short  |  0g 05s 00c (seen " .. os.date("%m/%d %H:%M", client.now) .. ")")
-    contains(client:Text(), "180 Chopped Produce  |  90 in bag  |  0g 45s 00c (" .. firstSeen .. ")")
+    contains(client:Text(), "180 Chopped Produce  |  90/180 in bag  |  90 short  |  0g 45s 00c (" .. firstSeen .. ")")
 
     client:Event("SPECIALTY_RATIO_BETWEEN_INFO", {
         { itemInfo = { name = "Gweonid Commercial Specialty" }, ratio = 130 }
