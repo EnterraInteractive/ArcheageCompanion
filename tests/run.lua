@@ -957,5 +957,29 @@ test("Compact layout keeps actions in reach and data details preserve a manual d
     assert(widgets.arcField6.y + widgets.arcField6.height < widgets.arcAction1.y)
 end)
 
+test("inventory and auction scan chunks stop when leaving the world", function()
+    local client = Client.Start(root, { data = true })
+    client.bagSlots = 180
+    for index = 1, 120 do
+        client.auctions[index] = { name = "World transition item " .. index, directPrice = 100 + index, stack = 1 }
+    end
+
+    client:Advance(100)
+    equals(client.bagItemScans, 60)
+
+    client:Event("AUCTION_ITEM_SEARCHED")
+    client:Advance(100)
+    equals(client.auctionScans, 40)
+
+    client:Event("LEAVING_WORLD_STARTED")
+    client:Advance(500)
+    equals(client.bagItemScans, 60)
+    equals(client.auctionScans, 40)
+
+    client:Event("LEAVING_WORLD_CANCELED")
+    client:Advance(100)
+    assert(client.bagItemScans > 60)
+end)
+
 print(string.format("%d passed, %d failed", passed, failed))
 if failed ~= 0 then os.exit(1) end
