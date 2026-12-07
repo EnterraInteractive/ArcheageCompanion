@@ -47,29 +47,32 @@ function Gear:GetText()
     end
     local changes = RAC.Data.history.gearChanges
     if type(changes) == "table" and #changes > 0 then
-        local latest = changes[#changes]
-        local at = RAC.ReadInteger(latest.at, 1, 32503680000)
-        local value = type(latest.value) == "table" and latest.value
-        local entries = type(value) == "table" and value.changes or nil
-        if type(entries) == "table" then
-            lines[#lines + 1] = ""
-            lines[#lines + 1] = "Latest equipment changes"
-            for index = 1, math.min(3, #entries) do
-                local change = entries[index]
-                if type(change) == "table" then
-                    lines[#lines + 1] = string.format("Slot %s: %s -> %s",
-                        tostring(change.slot or "?"), tostring(change.from or "Unknown"),
-                        tostring(change.to or "Unknown"))
-                    if change.fromGrade ~= change.toGrade and change.toGrade then
-                        lines[#lines + 1] = string.format("  Grade: %s -> %s",
-                            tostring(change.fromGrade or "none"), tostring(change.toGrade))
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "Recent equipment progression"
+        local first = math.max(1, #changes - 2)
+        for changeIndex = #changes, first, -1 do
+            local entry = changes[changeIndex]
+            local at = type(entry) == "table" and RAC.ReadInteger(entry.at, 1, 32503680000)
+            local value = type(entry) == "table" and type(entry.value) == "table" and entry.value
+            local entries = type(value) == "table" and value.changes or nil
+            if type(entries) == "table" then
+                if at then lines[#lines + 1] = os.date("%m/%d %H:%M", at) end
+                for index = 1, math.min(3, #entries) do
+                    local change = entries[index]
+                    if type(change) == "table" then
+                        lines[#lines + 1] = string.format("Slot %s: %s -> %s",
+                            tostring(change.slot or "?"), tostring(change.from or "Unknown"),
+                            tostring(change.to or "Unknown"))
+                        if change.fromGrade ~= change.toGrade and change.toGrade then
+                            lines[#lines + 1] = string.format("  Grade: %s -> %s",
+                                tostring(change.fromGrade or "none"), tostring(change.toGrade))
+                        end
+                        if change.statsChanged then lines[#lines + 1] = "  Equipment stats changed" end
                     end
-                    if change.statsChanged then lines[#lines + 1] = "  Equipment stats changed" end
                 end
-            end
-            if at then lines[#lines + 1] = "Changed " .. os.date("%m/%d %H:%M", at) end
-            if value.oldScore and value.newScore and value.oldScore ~= value.newScore then
-                lines[#lines + 1] = string.format("Gear score: %d -> %d", value.oldScore, value.newScore)
+                if value.oldScore and value.newScore and value.oldScore ~= value.newScore then
+                    lines[#lines + 1] = string.format("Gear score: %d -> %d", value.oldScore, value.newScore)
+                end
             end
         end
     end
