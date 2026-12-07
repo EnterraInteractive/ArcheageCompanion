@@ -1,3 +1,9 @@
+# ArcheRage Companion 1.4.8
+
+- Show each trade-pack ingredient's required quantity, bag stock, and shortfall.
+- Calculate the number of complete packs supported by the main bag, withholding the result when inventory coverage is incomplete.
+- Add regression coverage for pack readiness and material deficits.
+
 # ArcheRage Companion 1.4.7
 
 - Show per-ingredient bag quantities and missing amounts for discovered game recipes.
