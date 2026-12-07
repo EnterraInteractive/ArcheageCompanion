@@ -46,6 +46,7 @@ function Farming:GetText()
     if harvests and harvests > 0 then
         local wool = RAC.ReadInteger(observed.wool, 0, RAC.MAX_COUNT) or 0
         lines[#lines + 1] = string.format("Detected shearings: %d   |   Wool received: %d", harvests, wool)
+        lines[#lines + 1] = string.format("Average Wool per shearing: %.1f", math.floor(wool / harvests * 10 + 0.5) / 10)
         local history = RAC.Data.history.farming
         local receipt = type(history) == "table" and history[#history]
         local lastWool = type(receipt) == "table" and type(receipt.value) == "table"
