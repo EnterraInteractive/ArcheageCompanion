@@ -1,4 +1,4 @@
-ARCHERAGE COMPANION 1.4.2
+ARCHERAGE COMPANION 1.4.3
 =========================
 
 Click the Companion button on the left side of your HUD to open or
@@ -40,8 +40,9 @@ Open Data details for the full source, coverage limits and manual options.
   destination. Log a delivery keeps your actual profit and trip time.
 - Market shows readable buyouts from your latest Auction House results
   and compares them with previous observations. Each buyout shows the
-  last time Companion saw it. Set a price opens
-  optional saved references.
+  last time Companion saw it. The page reports scanned Auction House rows,
+  unreadable rows, and when a result set exceeds the 250-row scan cap.
+  Set a price opens optional saved references.
 - Atlas records recent zones automatically. Personal notes are optional.
 - Settings controls the display and local notifications.
 
@@ -58,7 +59,8 @@ PERFORMANCE
 -----------
 Routine scheduler work is coalesced to 20 Hz. Main-bag inventory reads are
 limited to 60 slots per scheduler turn; Auction House reads are limited to
-40 rows. Scans are canceled across world transitions and stale inventory
+40 rows, up to 250 per search. The Market page reports scan coverage and truncation.
+Scans are canceled across world transitions and stale inventory
 snapshots do not trigger repeated recipe discovery.
 
 TESTING
