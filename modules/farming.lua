@@ -1,5 +1,5 @@
 local Farming = {
-    fields = { "Sheep reminder (minutes)", "Crop reminder (minutes)" },
+    fields = { "Sheep reminder (minutes)", "Crop reminder (minutes)", "Crop name" },
     actions = { "Start sheep timer", "Start crop timer", "Log wool manually" }
 }
 RAC.Modules.farming = Farming
@@ -10,7 +10,7 @@ local timers = {
 }
 
 function Farming:Values()
-    return { RAC.Data.farm.sheepMinutes, RAC.Data.farm.cropMinutes }
+    return { RAC.Data.farm.sheepMinutes, RAC.Data.farm.cropMinutes, "Crop" }
 end
 
 local function timerText(timer, now)
@@ -72,7 +72,21 @@ function Farming:GetText()
     lines[#lines + 1] = ""
     lines[#lines + 1] = "Manual timers"
     lines[#lines + 1] = "Sheep pen: " .. timerText(timers[1], now)
-    lines[#lines + 1] = "Crop: " .. timerText(timers[2], now)
+    if data.cropDue > 0 or data.cropReady then
+        lines[#lines + 1] = "Legacy crop timer: " .. timerText(timers[2], now)
+    end
+    if #data.cropReminders > 0 then
+        lines[#lines + 1] = "Named crop timers"
+        for index, reminder in ipairs(data.cropReminders) do
+            if index > 8 then
+                lines[#lines + 1] = string.format("%d more crop timers", #data.cropReminders - 8)
+                break
+            end
+            local state = reminder.ready and "Ready"
+                or (reminder.due > now and (RAC.FormatDuration(reminder.due - now) .. " left") or "Ready")
+            lines[#lines + 1] = reminder.name .. ": " .. state
+        end
+    end
     if data.wool > 0 then lines[#lines + 1] = "Manual wool harvests logged: " .. data.wool end
     return table.concat(lines, "\n")
 end
@@ -86,6 +100,13 @@ function Farming:CheckTimers(now)
             data[timer.ready] = true
             changed = true
             RAC.Notify(timer.name .. " timer is ready.")
+        end
+    end
+    for _, reminder in ipairs(data.cropReminders) do
+        if not reminder.ready and reminder.due > 0 and reminder.due <= now then
+            reminder.due, reminder.ready = 0, true
+            changed = true
+            RAC.Notify("Crop timer ready: " .. reminder.name .. ".")
         end
     end
     local dueCount = 0
@@ -144,7 +165,28 @@ function Farming:Action(index, values)
         RAC.SetStatus("Enter a whole number of minutes from 1 to 10,080.", "error")
         return
     end
-    local timer = timers[index]
+    if index == 2 then
+        local name = RAC.CleanText(values[3], 40) or "Crop"
+        local key = name:lower()
+        local selected
+        for _, reminder in ipairs(data.cropReminders) do
+            if reminder.name:lower() == key then selected = reminder; break end
+        end
+        if selected then
+            selected.due, selected.ready = os.time() + minutes * 60, false
+        else
+            if #data.cropReminders >= 20 then
+                RAC.SetStatus("Crop timer list is full (20).", "error")
+                return
+            end
+            data.cropReminders[#data.cropReminders + 1] = {
+                name = name, due = os.time() + minutes * 60, ready = false
+            }
+        end
+        RAC.SetStatus(name .. " crop timer started.")
+        return true
+    end
+    local timer = timers[1]
     data[timer.minutes] = minutes
     data[timer.due] = os.time() + minutes * 60
     data[timer.ready] = false
