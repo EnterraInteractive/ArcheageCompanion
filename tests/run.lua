@@ -1031,6 +1031,11 @@ test("equipped gear changes are detected and retained as upgrade history", funct
     contains(client:Text(), "Latest equipment changes")
     contains(client:Text(), "Explorer Greatsword -> Radiant Hiram Greatsword")
     contains(client:Text(), "Gear score: 1200 -> 1800")
+    contains(client:Text(), "Item grade: 6")
+    client.gear[1].evolvingInfo = { modifier = { { name = "Melee Critical Rate", value = 7.9 } } }
+    client:Event("UNIT_EQUIPMENT_CHANGED")
+    client:Advance(100)
+    contains(client:Text(), "Equipment stats changed")
     assert(client.stored.history.gearChanges)
     local restored = Client.Start(root, { stored = client.stored })
     restored.open()
