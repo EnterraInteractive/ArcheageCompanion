@@ -1,4 +1,4 @@
-ARCHERAGE COMPANION 1.4.1
+ARCHERAGE COMPANION 1.4.2
 =========================
 
 Click the Companion button on the left side of your HUD to open or
@@ -53,6 +53,13 @@ available. The addon uses two revisions and loads the latest valid
 one. It reads existing 1.1.0 records on the first updated load.
 
 See docs/API.md and docs/API-CATALOG.md for the capability inventory.
+
+PERFORMANCE
+-----------
+Routine scheduler work is coalesced to 20 Hz. Main-bag inventory reads are
+limited to 60 slots per scheduler turn; Auction House reads are limited to
+40 rows. Scans are canceled across world transitions and stale inventory
+snapshots do not trigger repeated recipe discovery.
 
 TESTING
 -------
