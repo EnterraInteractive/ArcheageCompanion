@@ -60,9 +60,10 @@ local function selectOrAddWatchItem(value)
             return existing
         end
     end
-    if #watch >= 50 then return nil, "The custom watchlist is full (50 items)." end
+    local custom = RAC.Data.economy.watchlist
+    if #custom >= 50 then return nil, "The custom watchlist is full (50 custom items)." end
     watch[#watch + 1] = name
-    RAC.Data.economy.watchlist[#RAC.Data.economy.watchlist + 1] = name
+    custom[#custom + 1] = name
     Market.watchIndex = #watch
     return name, nil, true
 end
