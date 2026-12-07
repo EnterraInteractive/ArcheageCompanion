@@ -1,5 +1,5 @@
 -- Persist normalized records and retain the last good value after a failed read.
-local Records = { dirty = false, retryAt = 0 }
+local Records = { dirty = false, retryAt = 0, lastFreshnessRefresh = 0 }
 RAC.Records = Records
 RAC.Data.records = RAC.Data.records or {}
 RAC.Data.manualUpdates = RAC.Data.manualUpdates or {}
@@ -56,9 +56,24 @@ function Records:Put(key, source, value, partial)
         return true
     end
 
-    -- A successful poll with identical data updates source freshness above,
-    -- but does not need to rebuild the visible page. The next real data change,
-    -- navigation, or explicit refresh will render the latest capability state.
+    -- Keep the visible page's "last update" indicator honest without
+    -- rebuilding it on every unchanged fallback poll.
+    local ui = RAC.UI
+    local window = ui and ui.window
+    local page = RAC.Capabilities.pages[RAC.State.page]
+    local visibleDataset = false
+    if page and window and window:IsVisible() then
+        for _, dataset in ipairs(page.data) do
+            if dataset == key then
+                visibleDataset = true
+                break
+            end
+        end
+    end
+    if visibleDataset and now - self.lastFreshnessRefresh >= 30 then
+        self.lastFreshnessRefresh = now
+        self:Refresh()
+    end
     return false
 end
 
