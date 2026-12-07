@@ -15,20 +15,25 @@ function Crafting:SelectedRecipe()
 end
 
 local function bagQuantity(ingredient)
-    local items = RAC.Records:Get("inventory").items
-    if type(items) ~= "table" then return end
+    local snapshot = RAC.Records:Get("inventory")
+    local items = snapshot.items
+    if type(items) ~= "table" then return nil, false end
+    local complete = snapshot.totalSlots ~= nil and snapshot.totalSlots == snapshot.scannedSlots
+        and (snapshot.unknownSlots or 0) == 0
     if ingredient.itemType then
         local item = items["id:" .. ingredient.itemType]
-        return item and item.quantity
+        local quantity = type(item) == "table" and RAC.ReadInteger(item.quantity, 0, RAC.MAX_COUNT)
+        if quantity ~= nil then return quantity, complete end
+        return complete and 0 or nil, complete
     end
     local result
     for _, item in pairs(items) do
         if type(item) == "table" and item.name == ingredient.name then
-            if result then return end
-            result = RAC.ReadInteger(item.quantity, 1, RAC.MAX_COUNT)
+            if result ~= nil then return nil, false end
+            result = RAC.ReadInteger(item.quantity, 0, RAC.MAX_COUNT)
         end
     end
-    return result
+    return result ~= nil and result or (complete and 0 or nil), complete
 end
 
 function Crafting:GetText()
@@ -54,7 +59,33 @@ function Crafting:GetText()
             local quantity = bagQuantity(ingredient)
             lines[#lines + 1] = string.format("Requires %d %s (%d/%d)", ingredient.quantity, ingredient.name,
                 index, #recipe.ingredients)
-            lines[#lines + 1] = quantity and (quantity .. " seen in your bag") or "Ingredient quantity unavailable."
+            if quantity ~= nil then
+                local missing = math.max(0, ingredient.quantity - quantity)
+                lines[#lines + 1] = string.format("In bag: %d  |  Short: %d", quantity, missing)
+            else
+                lines[#lines + 1] = "Ingredient quantity unavailable or bag scan incomplete."
+            end
+            local snapshot = RAC.Records:Get("inventory")
+            local complete = snapshot.totalSlots ~= nil and snapshot.totalSlots == snapshot.scannedSlots
+                and (snapshot.unknownSlots or 0) == 0
+            if complete then
+                local batches
+                for _, material in ipairs(recipe.ingredients) do
+                    local owned = bagQuantity(material)
+                    if owned == nil then
+                        batches = nil
+                        break
+                    end
+                    local possible = math.floor(owned / material.quantity)
+                    batches = batches and math.min(batches, possible) or possible
+                end
+                if batches ~= nil then
+                    lines[#lines + 1] = string.format("Craftable from bag: %d batch(es) / %d output",
+                        batches, batches * recipe.produced)
+                end
+            else
+                lines[#lines + 1] = "Craftable batch count withheld: bag scan is incomplete."
+            end
         end
         local estimate = economy:AutoPriceRecipe(recipe)
         if estimate then
