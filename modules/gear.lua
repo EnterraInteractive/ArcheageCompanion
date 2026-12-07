@@ -26,6 +26,8 @@ function Gear:GetText()
         local item = items[selected]
         lines[#lines + 1] = string.format("Equipped item %d of %d", selected, #items)
         lines[#lines + 1] = item.name
+        if item.grade then lines[#lines + 1] = "Item grade: " .. item.grade end
+        if item.itemType then lines[#lines + 1] = "Item type: " .. item.itemType end
         local score = RAC.ReadInteger(snapshot.score, 0, RAC.MAX_COUNT)
         if score then lines[#lines + 1] = "Gear score: " .. score end
         local stats = {}
@@ -35,7 +37,7 @@ function Gear:GetText()
             end
         end
         table.sort(stats)
-        for index = 1, math.min(3, #stats) do lines[#lines + 1] = stats[index] end
+        for index = 1, math.min(6, #stats) do lines[#lines + 1] = stats[index] end
     else
         lines[#lines + 1] = "Equipped items will appear when the game reports them."
     end
